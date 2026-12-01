@@ -10,9 +10,9 @@ import { focusAreas } from "@/content/focus-areas";
 import { HomeNews } from "./home-news";
 import "./home.css";
 const workCards = [
- {title:"Research & Knowledge", description:"Promoting research, knowledge exchange and technical capacity for evidence-informed industry development.", file:"research-knowledge.jpeg", fallback:"uganda-hemp-landscape.webp"},
- {title:"Innovation & Enterprise", description:"Supporting innovation, value addition, enterprise development and market linkages across the value chain.", file:"innovation-enterprise.jpeg", fallback:"uganda-hemp-landscape.webp"},
- {title:"Advocacy & Collaboration", description:"Facilitating collective representation, stakeholder partnerships and constructive regulatory engagement.", file:"advocacy-collaboration.jpeg", fallback:"umcihcs-event-panel.jpeg"},
+ {title:"Research & Knowledge", description:"Promoting research, knowledge exchange and technical capacity for evidence-informed industry development.", file:"research-innovation.jpeg", fallback:"uganda-hemp-landscape.webp"},
+ {title:"Innovation & Enterprise", description:"Supporting innovation, value addition, enterprise development and market linkages across the value chain.", file:"training-capacity-building.jpeg", fallback:"uganda-hemp-landscape.webp"},
+ {title:"Advocacy & Collaboration", description:"Facilitating collective representation, stakeholder partnerships and constructive regulatory engagement.", file:"cooperative-programmes.jpeg", fallback:"umcihcs-event-panel.jpeg"},
 ];
 const mandate = [{name:"Research",href:"/focus-areas/research"},{name:"Innovation",href:"/focus-areas/innovation"},{name:"Advocacy",href:"/focus-areas/advocacy"},{name:"Capacity building",href:"/membership"},{name:"Enterprise",href:"/focus-areas/innovation"}];
 export function HomePage() { return <div className="home-redesign">
