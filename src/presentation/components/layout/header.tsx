@@ -22,7 +22,7 @@ export function Header() {
       <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}<span aria-hidden="true">{open ? "×" : "☰"}</span></button>
       <nav id="primary-navigation" aria-label="Main navigation" className={open ? "navigation is-open" : "navigation"}>
         {navigation.map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={path.startsWith(item.href) ? "page" : undefined}>{item.label}</Link>)}
-        <Link className="nav-join" href="/membership/apply" onClick={() => setOpen(false)}>Join the cooperative <Arrow diagonal /></Link>
+        <Link className="nav-join" href="/membership" onClick={() => setOpen(false)}>Join the cooperative <Arrow diagonal /></Link>
       </nav>
     </div></header>
   </>;

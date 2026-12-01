@@ -1,4 +1,4 @@
-type OutgoingEmail = { to: string | string[]; subject: string; text: string; replyTo?: string; senderName?: string };
+type OutgoingEmail = { to: string | string[]; subject: string; text: string; replyTo?: string; senderName?: string; action?: {label:string;url:string} };
 
 const cleanHeader = (value: string) => value.replace(/[\r\n]/g, " ").trim();
 
@@ -19,9 +19,12 @@ export async function sendEmail(input: OutgoingEmail) {
       reply_to: input.replyTo ? cleanHeader(input.replyTo) : undefined,
       subject: cleanHeader(input.subject),
       text: input.text,
+      html: input.action ? `<p>${escapeHtml(input.text).replaceAll("\n","<br>")}</p><p><a style="background:#711632;color:white;padding:12px 20px;text-decoration:none" href="${escapeHtml(input.action.url)}">${escapeHtml(input.action.label)}</a></p>` : undefined,
     }),
     cache: "no-store",
   });
   if (!response.ok) return { delivered: false as const, reason: "The email service could not deliver this message." };
   return { delivered: true as const };
 }
+
+function escapeHtml(value:string){return value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");}

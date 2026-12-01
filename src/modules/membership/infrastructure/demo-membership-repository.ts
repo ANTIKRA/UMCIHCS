@@ -10,11 +10,13 @@ const demoApplications: MembershipApplicationDetail[] = [
 const demoMembers: Member[] = [{id:"member-1",memberNumber:"DEMO-MEM-001",memberType:"individual",displayName:"Sample Approved Member",email:"member@example.invalid",phone:"+256 700 000 003",location:"Jinja",status:"active",admittedAt:daysAgo(20)}];
 
 export class DemoMembershipRepository implements MembershipRepository {
-  async applicationStats(): Promise<ApplicationStats> { const result:ApplicationStats={all:demoApplications.length,pending:0,under_review:0,clarification_requested:0,approved:0,rejected:0};for(const item of demoApplications)result[item.status]++;return result; }
+  async applicationStats(): Promise<ApplicationStats> { const result:ApplicationStats={all:demoApplications.length,pending_payment:0,pending:0,under_review:0,clarification_requested:0,approved:0,rejected:0};for(const item of demoApplications)result[item.status]++;return result; }
   async listApplications(filters:ApplicationFilters={}) { return demoApplications.filter(item=>(!filters.status||item.status===filters.status)&&(!filters.applicantType||item.applicantType===filters.applicantType)&&(!filters.query||`${item.reference} ${item.applicantName} ${item.email}`.toLowerCase().includes(filters.query.toLowerCase()))); }
   async getApplication(id:string){return demoApplications.find(item=>item.id===id||item.reference===id)??null;}
-  async createApplication(input:NewApplication){return{id:"demo-created",reference:input.reference};}
+  async createApplication(_input:NewApplication):Promise<{id:string;reference:string}>{throw new Error("Submission is not configured in demo mode.");}
   async updateApplicationStatus(id:string,status:ApplicationStatus){const item=demoApplications.find(x=>x.id===id);if(item)item.status=status;}
+  async savePaymentLink(){throw new Error("Payments disabled in demo mode.");}
+  async confirmPayment(){throw new Error("Payments disabled in demo mode.");}
   async addReviewNote(id:string,body:string,_actorId:string,actorName:string){const item=demoApplications.find(x=>x.id===id);item?.notes.unshift({id:crypto.randomUUID(),body,authorName:actorName,createdAt:new Date().toISOString()});}
   async addApplicationMessage(id:string,message:PortalMessage){const item=demoApplications.find(x=>x.id===id);if(!item)throw new Error("Application not found");(item.messages??=[]).unshift(message);}
   async approveApplication(id:string){const item=demoApplications.find(x=>x.id===id);if(!item)throw new Error("Application not found");item.status="approved";return demoMembers[0];}

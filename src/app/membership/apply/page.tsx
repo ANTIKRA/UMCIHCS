@@ -1,4 +1,7 @@
-import { PageHeading } from "@/presentation/components/ui/page-heading";
-import { MembershipApplicationForm } from "@/presentation/components/forms/membership-application-form";
-export const metadata={title:"Apply for membership"};
-export default function ApplyPage(){return <><PageHeading eyebrow="Membership application" title="A new connection" accent="starts with you." description="Complete the appropriate application for yourself or a registered organization. The cooperative will review your submission and contact you about the next steps."/><section className="container section registration-page"><MembershipApplicationForm/></section></>}
+import Link from "next/link";
+import {existsSync} from "node:fs";
+import {join} from "node:path";
+import {MembershipApplicationForm} from "@/presentation/components/forms/membership-application-form";
+import styles from "../application.module.css";
+export const metadata={title:"Membership Application"};
+export default function ApplyPage(){return <section className={`container ${styles.page}`}><Link href="/membership">← Back to Membership</Link><h1>Membership Application</h1><p>Provide your basic information and upload your completed membership application form and supporting documents.</p><p>Haven’t completed the application form? {existsSync(join(process.cwd(),"public/documents/membership-application-form.pdf"))?<a href="/documents/membership-application-form.pdf" download>Download application form ↗</a>:<Link href="/membership#process">Application form not yet available</Link>}</p><MembershipApplicationForm/></section>}
