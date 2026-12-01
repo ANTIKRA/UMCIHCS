@@ -24,3 +24,34 @@
 .home-slide-inner{position:relative;z-index:2}
 .home-slide{background:transparent}
 @media(max-width:760px){.home-slide-photo{z-index:0}.home-slide-shade{background:linear-gradient(180deg,transparent 0%,transparent 12%,#113c2b80 32%,#113c2b 56%)}.home-slide{background:var(--home-green)}}
+
+/* Compact, continuous mandate ribbon; both copies have identical widths. */
+.home-mandate{padding:0;border-top:2px solid var(--gold);overflow:hidden}
+.home-mandate>.container{display:flex;align-items:center;gap:15px;min-height:48px}
+.home-mandate .home-label{margin:0;padding:0 15px 0 0;border-right:1px solid var(--gold);white-space:nowrap;font-size:10px}
+.home-mandate-window{min-width:0;flex:1;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 12px),transparent)}
+.home-mandate-track{display:flex;width:max-content;animation:home-mandate-scroll 23s linear infinite}
+.home-mandate .home-mandate-links{display:flex;flex:none;flex-wrap:nowrap;align-items:center;justify-content:space-around;gap:0;list-style:none;margin:0;padding:0;min-width:max(680px,75vw)}
+.home-mandate-links li{display:flex;align-items:center;flex:none;white-space:nowrap;gap:22px;padding:0 11px}
+.home-mandate-links li:after{content:"";width:4px;height:4px;border-radius:50%;background:var(--gold);flex:none}
+.home-mandate .home-mandate-links a,.home-mandate .home-mandate-links span{font-family:var(--serif);font-size:17px;line-height:1.3;color:var(--forest)}
+.home-mandate .home-mandate-links li:nth-child(even)>*{color:var(--maroon)}
+.home-mandate-window:hover .home-mandate-track,.home-mandate-window:focus-within .home-mandate-track{animation-play-state:paused}
+@keyframes home-mandate-scroll{to{transform:translateX(-50%)}}
+@media(max-width:760px){
+ .home-mandate>.container{min-height:44px;gap:8px}
+ .home-mandate .home-label{font-size:9px;padding-right:8px;letter-spacing:.09em}
+ .home-mandate .home-mandate-links{min-width:580px}
+ .home-mandate-links li{gap:16px;padding:0 8px}
+ .home-mandate .home-mandate-links a,.home-mandate .home-mandate-links span{font-size:15px}
+ /* Keep the mandate ribbon in view on typical phones. Allow content to grow on short screens. */
+ .home-slide{display:flex;align-items:flex-end;min-height:clamp(410px,calc(100svh - 166px),640px);min-height:clamp(410px,calc(100dvh - 166px),640px)}
+ .home-slide-photo{position:absolute;inset:0 0 auto;aspect-ratio:auto;height:64%;width:100%}
+ .home-slide-shade{background:linear-gradient(180deg,transparent 10%,#113c2b33 25%,#113c2bc9 46%,#113c2b 64%)}
+ .home-slide-inner{margin-top:0;padding-block:clamp(125px,28vw,190px) 68px}
+ .home-slide h1{font-size:clamp(28px,7.2vw,39px)}
+ .home-slide p{line-height:1.48;margin-top:10px}
+ .home-slide-actions{margin-top:15px}
+ .home-carousel-controls{bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){.home-mandate-track{animation:none}.home-mandate-window{overflow-x:auto;mask-image:none}.home-mandate-track .home-mandate-links[aria-hidden=true]{display:none}}

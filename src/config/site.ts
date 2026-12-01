@@ -5,6 +5,11 @@ export const site = {
   email: "umcihcs@gmail.com",
   motto: "Virtus et Dignitas",
   social: {
+    // Add the official profile URLs here to enable these footer icons.
+    facebook: "",
+    instagram: "",
+    linkedin: "",
+    youtube: "",
     x: "https://x.com/umcihcs?s=11",
     tiktok: "https://www.tiktok.com/@umcihcs?_r=1&_t=ZS-9AZANpHe1WX",
   },
