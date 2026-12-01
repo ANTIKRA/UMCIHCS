@@ -9,5 +9,5 @@ export const metadata: Metadata = {
   icons: { icon: "/images/umcihcs-badge.jpg" },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><Header /><main id="main-content">{children}</main><Footer /></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><Header /><main id="main-content">{children}</main><Footer /></body></html>;
 }

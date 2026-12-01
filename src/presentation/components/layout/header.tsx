@@ -17,9 +17,9 @@ export function Header() {
   if (path.startsWith("/portal")) return null;
   return <>
     <a href="#main-content" className="skip-link">Skip to content</a>
-    <div className="utility-bar"><div className="container utility-inner"><span>Uniting stakeholders. Building responsibly.</span><Link href="/leadership">Our people <Arrow diagonal /></Link></div></div>
+    <div className="utility-bar"><div className="container utility-inner"><a href="mailto:info@umcihcs.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></svg>info@umcihcs.com</a><a href="tel:+256784047892"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M7 3H4c-1 0-1 2-1 3 0 8 7 15 15 15 1 0 3 0 3-1v-3l-5-3-2 2c-3-1-5-3-6-6l2-2z"/></svg>+256 784 047 892</a></div></div>
     <header className="site-header"><div className="container header-inner"><Brand />
-      <button ref={toggle} className="menu-toggle" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}<span aria-hidden="true">{open ? "×" : "☰"}</span></button>
+      <button ref={toggle} className="menu-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">{open?<path d="m6 6 12 12M18 6 6 18"/>:<path d="M3 6h18M3 12h18M3 18h18"/>}</svg></button>
       <nav id="primary-navigation" aria-label="Main navigation" className={open ? "navigation is-open" : "navigation"}>
         {navigation.map(item => <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={path.startsWith(item.href) ? "page" : undefined}>{item.label}</Link>)}
         <Link className="nav-join" href="/membership" onClick={() => setOpen(false)}>Join the cooperative <Arrow diagonal /></Link>
