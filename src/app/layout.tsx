@@ -4,7 +4,8 @@ import { Header } from "@/presentation/components/layout/header";
 import { Footer } from "@/presentation/components/layout/footer";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: { default: `${site.name} — Uniting stakeholders. Building responsibly.`, template: `%s | ${site.name}` },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://umcihcs.antikra.com"),
+  title: { default: site.headline, template: `%s | ${site.name}` },
   description: site.description,
   icons: { icon: "/images/umcihcs-badge.jpg" },
 };

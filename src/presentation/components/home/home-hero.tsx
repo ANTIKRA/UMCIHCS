@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { site } from "@/config/site";
 import { useEffect, useState } from "react";
 import { Arrow } from "../ui/arrow";
 const slides = [
- { title: "Building Uganda’s cannabis and hemp future together.", accent: "", description: "UMCIHCS brings members and partners together to strengthen knowledge, support compliance, and develop opportunities across Uganda’s medical cannabis and industrial hemp sector.", image: "cooperative-group.jpg", alt: "Cooperative stakeholders gathered together", href: "/focus-areas", link: "Explore Our Work" },
+ { title: site.headline, accent: "", description: site.description, image: "cooperative-group.jpg", alt: "Cooperative stakeholders gathered together", href: "/focus-areas", link: "Explore Our Work" },
  { title: "Advancing knowledge.", accent: "Driving innovation.", description: "Supporting research and collaboration for informed industry development.", image: "uganda-hemp-landscape.webp", alt: "Agricultural landscape", href: "/focus-areas/research", link: "Explore our work" },
  { title: "Advocacy and regulatory empowerment", accent: "", description: "Supporting dialogue, representation and responsible regulatory engagement.", image: "umcihcs-event-panel.jpeg", alt: "Stakeholders attending a cooperative panel discussion", href: "/focus-areas/advocacy", link: "Explore our work" },
  { title: "Member Empowerment", accent: "", description: "Creating access to knowledge, skills and meaningful opportunities.", image: "umcihcs-event-conversation.jpeg", alt: "Cooperative participants exchanging ideas", href: "/membership#benefits", link: "Explore membership benefits" },

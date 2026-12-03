@@ -1,7 +1,8 @@
 export const site = {
   name: "UMCIHCS",
   fullName: "Uganda Medical Cannabis and Industrial Hemp Cooperative Society",
-  description: "Uniting stakeholders to build a responsible, knowledge-led medical cannabis and industrial hemp sector in Uganda.",
+  headline: "Building Uganda’s cannabis and hemp future together.",
+  description: "UMCIHCS brings members and partners together to strengthen knowledge, support compliance, and develop opportunities across Uganda’s medical cannabis and industrial hemp sector.",
   email: "umcihcs@gmail.com",
   motto: "Virtus et Dignitas",
   social: {
