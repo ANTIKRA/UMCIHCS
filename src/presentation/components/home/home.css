@@ -55,3 +55,14 @@
  .home-carousel-controls{bottom:14px}
 }
 @media(prefers-reduced-motion:reduce){.home-mandate-track{animation:none}.home-mandate-window{overflow-x:auto;mask-image:none}.home-mandate-track .home-mandate-links[aria-hidden=true]{display:none}}
+
+/* Five-slide editorial hero, compact dot controls and four focus areas. */
+.home-carousel-controls{justify-content:center;bottom:17px}
+.home-dots{gap:2px}.home-dots button{width:25px;height:25px}.home-dots button:after{width:7px;height:7px;inset:9px auto auto 9px;border-radius:50%}.home-dots button[aria-current=true]:after{background:var(--home-gold)}
+.home-slide:first-child h1{font-size:clamp(32px,3.6vw,56px)}
+.home-work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.home-work-item:nth-child(4){border-bottom-color:var(--forest);border-radius:24px 0 0 0}.home-work-photo{aspect-ratio:16/9}.home-work-copy .home-inline-link{border-bottom:0;border-top:1px solid var(--line);width:100%;justify-content:space-between;padding-top:14px;padding-bottom:0}.home-work-copy h3{font-family:var(--sans);font-size:clamp(18px,2vw,24px);font-weight:600}.home-awareness{background:#faf8f2;border-top:1px solid var(--line)}.home-awareness-grid{grid-template-columns:1fr 1.05fr}.home-awareness-rule{width:52px;height:3px;background:var(--maroon);margin-top:19px}.home-awareness .home-inline-link{color:var(--maroon)}
+@media(max-width:760px){.home-slide{min-height:clamp(430px,calc(100dvh - 172px),640px)}.home-slide-inner{padding-block:clamp(145px,34vw,195px) 48px}.home-slide:first-child h1{font-size:clamp(27px,7.1vw,37px);line-height:1.1}.home-slide p{font-size:14px;line-height:1.5}.home-slide-actions{gap:8px}.home-slide-actions .home-secondary-primary{display:inline-flex}.home-slide-actions .home-primary,.home-slide-actions .home-secondary-primary{font-size:clamp(11px,3vw,13px);padding:9px 10px;gap:6px;min-height:42px}.home-slide-actions svg{width:15px;height:15px}.home-carousel-controls{bottom:9px}.home-work-grid,.home-awareness-grid{grid-template-columns:1fr}.home-awareness .home-editorial-image{aspect-ratio:16/9}.home-work-photo{aspect-ratio:16/10}.home-mandate .home-mandate-links{min-width:max-content}}
+@media(max-width:340px){.home-slide-actions .home-primary,.home-slide-actions .home-secondary-primary{font-size:11px;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.home-slide,.home-slide-copy,.home-slide-photo img{transition:none!important}}
+.home-mandate .home-mandate-links{min-width:max(1100px,100vw)}
+@media(max-width:760px){.home-mandate .home-mandate-links{min-width:max-content}}
