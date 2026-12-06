@@ -8,7 +8,7 @@ export const site = {
   social: {
     // Add the official profile URLs here to enable these footer icons.
     facebook: "",
-    instagram: "",
+    instagram: "https://www.instagram.com/umcihcs/",
     linkedin: "",
     youtube: "",
     x: "https://x.com/umcihcs?s=11",
