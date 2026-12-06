@@ -11,7 +11,7 @@ const leaders = [
   { name: "Ms. Lisa Blick", role: "Vice Chairperson", photo: "lisa.jpeg" },
   { name: "Mr. Kategere Wilber Moses", role: "Secretary", photo: null },
   { name: "Mr. Allan Joel Obalim", role: "Treasurer", photo: "obalim.jpeg" },
-  { name: "Mr. Rodney William Nsubuga", role: "Publicity Coordinator", photo: "rodney.jpeg" },
+  { name: "Mr. Rodney William Nsubuga", role: "Publicity Coordinator", photo: "rodney-fixed.jpeg" },
   { name: "Mr. Archibald Kakuranga Agaba", role: "National Coordinator", photo: "agaba.jpeg" },
   { name: "Mr. Bobby Ogwal", role: "Northern Region Coordinator", photo: "bobby.jpeg" },
   { name: "Mr. David Idoru", role: "Eastern Region Coordinator", photo: null },
