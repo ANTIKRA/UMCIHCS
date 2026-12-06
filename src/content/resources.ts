@@ -1,5 +1,44 @@
 export const resources = [
- { slug: "understanding-the-cooperative", category: "Cooperative", title: "Why cooperation matters in an emerging industry", description: "How a shared platform can help stakeholders prepare, learn and build responsibly.", paragraphs: ["Uganda’s medical cannabis and industrial hemp sector is still developing. At this stage, credible progress depends on bringing the right people into the same conversation before presenting future ambitions as established results.", "UMCIHCS provides a cooperative platform for farmers, researchers, professionals, enterprises and institutions. Members can contribute different experience while working toward shared priorities in knowledge, standards, responsible practice, value addition and sector readiness.", "The cooperative’s ambition is long term. Its immediate work is to strengthen membership, relationships, learning and programme design so that future activity can be built on real capability and appropriate approvals."] },
- { slug: "before-you-apply", category: "Membership", title: "Before you apply: what to expect", description: "A practical guide to the information, review and admission process.", paragraphs: ["Choose whether you are applying as an individual or on behalf of a registered company or organisation. Prepare accurate contact details, your professional or organisational background, areas of interest and a clear explanation of why you want to join.", "A registered organisation may optionally attach a registration certificate. Do not submit unnecessary identity documents, medical information or payment details through the application form.", "Submission does not create membership automatically. The cooperative reviews each application, may request clarification and communicates any admission, verification, fee or share requirements separately."] },
- { slug: "research-innovation-advocacy", category: "Our direction", title: "From knowledge to responsible opportunity", description: "How research, innovation and advocacy support one developing value chain.", paragraphs: ["Research helps stakeholders understand agronomy, quality, environmental care, health and safety considerations, standards and regulation. It creates a stronger basis for decisions than assumptions or exaggerated promises.", "Innovation asks how Uganda could create value responsibly through cultivation readiness, processing, product development, practical tools, enterprise and market connections. These are areas to develop carefully as expertise, partnerships and the operating environment mature.", "Advocacy and collaboration give members a platform to identify shared priorities and engage constructively with institutions and other stakeholders. Together, the three priorities support informed, inclusive and responsible development."] },
+  {
+    "slug": "understanding-the-cooperative",
+    "category": "Cooperative",
+    "title": "Understanding the Cooperative",
+    "description": "Learn how the Cooperative works, who can participate and how members benefit.",
+    "listHeading": "This section includes:",
+    "items": [
+      "Our purpose, governance structure and leadership.",
+      "Membership categories, responsibilities and benefits.",
+      "How members contribute to research, advocacy and shared opportunity.",
+      "Cooperative policies, codes of conduct and guiding principles.",
+      "Updates on meetings, programmes and member engagement."
+    ]
+  },
+  {
+    "slug": "before-you-apply",
+    "category": "Membership",
+    "title": "Before You Apply",
+    "description": "Entering the cannabis or hemp sector requires preparation, compliance and realistic planning.",
+    "listHeading": "Before applying, prospective members and operators should understand:",
+    "items": [
+      "The difference between medical cannabis and industrial hemp.",
+      "Licensing, security, site, record-keeping and compliance expectations.",
+      "The importance of genetics, cultivation planning, quality assurance and traceability.",
+      "Financial, operational and market-readiness considerations.",
+      "Why legal compliance, patient safety and responsible business practice come first."
+    ]
+  },
+  {
+    "slug": "research-innovation-advocacy",
+    "category": "Our direction",
+    "title": "Research, Innovation & Advocacy",
+    "description": "Explore the ideas, developments and policy conversations shaping Uganda’s cannabis and hemp future.",
+    "listHeading": "This section will feature:",
+    "items": [
+      "Research summaries and technical guidance.",
+      "Innovation stories from farms, laboratories and processors.",
+      "Updates on standards, policy and regulatory developments.",
+      "Industry insights from Uganda, Africa and international markets.",
+      "Cooperative position papers, advocacy updates and collaboration opportunities."
+    ]
+  }
 ];

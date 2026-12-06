@@ -1,5 +1,65 @@
 export const focusAreas = [
- { slug: "research", number: "01", title: "Research & knowledge", short: "Better understanding. Better decisions.", description: "Building a practical knowledge base for responsible cultivation, processing, standards and informed participation in an emerging sector.", topics: ["Practical learning", "Academic collaboration", "Standards & awareness"], body: "Uganda’s medical cannabis and industrial hemp sector is still developing. Strong decisions will depend on credible research, shared learning and a clear understanding of agronomy, quality, regulation, environmental care and community needs.", points: ["Connect researchers, agricultural professionals and interested members.", "Share credible learning on soil, water, crop health, quality and standards.", "Turn emerging evidence into practical, understandable guidance."] },
- { slug: "innovation", number: "02", title: "Innovation & enterprise", short: "From potential to a responsible value chain.", description: "Exploring how cultivation, processing, product development and market connections could create sustainable value for members and communities.", topics: ["Value addition", "Market readiness", "Enterprise development"], body: "The opportunity extends beyond a crop. UMCIHCS aims to help members understand the full value chain—from responsible production and post-harvest handling to processing, products, business planning and market readiness. These programmes will grow as partnerships, expertise and the regulatory environment allow.", points: ["Explore responsible value addition and local processing opportunities.", "Build connections among producers, technical experts, enterprises and potential markets.", "Encourage practical tools and business planning suited to members’ real needs."] },
- { slug: "advocacy", number: "03", title: "Advocacy & collaboration", short: "A collective voice. A partnership approach.", description: "Organising stakeholder perspectives for constructive dialogue, stronger relationships and responsible industry development.", topics: ["Stakeholder dialogue", "Member representation", "Responsible development"], body: "A young sector needs trust, clarity and cooperation. The cooperative provides a platform for members and partners to identify shared priorities, learn from one another and engage constructively with institutions and other stakeholders.", points: ["Listen to member and stakeholder perspectives.", "Support informed dialogue around policy, standards and sector readiness.", "Develop partnerships that can expand learning, opportunity and community benefit."] },
+  {
+    "slug": "research",
+    "number": "01",
+    "title": "Research & Knowledge",
+    "short": "Research and knowledge",
+    "description": "We support evidence-based understanding of cannabis and hemp in Uganda.",
+    "topics": [
+      "Cultivation & quality",
+      "Standards",
+      "Research partnerships"
+    ],
+    "body": "We support evidence-based understanding of cannabis and hemp in Uganda.",
+    "pointsHeading": "Our work includes:",
+    "points": [
+      "Sharing practical knowledge on cultivation, genetics, post-harvest handling and quality management.",
+      "Promoting awareness of GACP, GMP, GDP and other relevant quality standards.",
+      "Supporting research on cannabinoids, dosage forms, patient outcomes and local agricultural conditions.",
+      "Building accessible information for farmers, practitioners, policymakers and the public.",
+      "Connecting members with universities, laboratories, technical experts and research partners."
+    ]
+  },
+  {
+    "slug": "innovation",
+    "number": "02",
+    "title": "Innovation & Enterprise",
+    "short": "Innovation and enterprise",
+    "description": "We help transform cannabis and hemp from a crop into a responsible, value-adding industry.",
+    "topics": [
+      "Value addition",
+      "Technology",
+      "Enterprise opportunities"
+    ],
+    "body": "We help transform cannabis and hemp from a crop into a responsible, value-adding industry.",
+    "pointsHeading": "Our focus includes:",
+    "points": [
+      "Encouraging high-quality cultivation, nursery, clone and seed systems.",
+      "Supporting processing, pharmaceutical manufacturing and product development.",
+      "Connecting members to technology, technical skills, investment and commercial partnerships.",
+      "Promoting local value addition—from flower and extracts to wellness, medical and industrial hemp products.",
+      "Building enterprise opportunities for farmers, youth, women and service providers across the value chain."
+    ]
+  },
+  {
+    "slug": "advocacy",
+    "number": "03",
+    "title": "Advocacy & Collaboration",
+    "short": "Advocacy and collaboration",
+    "description": "A strong industry requires clear rules, credible voices and purposeful partnerships.",
+    "topics": [
+      "Policy dialogue",
+      "Responsible regulation",
+      "Partnerships"
+    ],
+    "body": "A strong industry requires clear rules, credible voices and purposeful partnerships.",
+    "pointsHeading": "We work to:",
+    "points": [
+      "Represent responsible industry interests in constructive dialogue with government and regulators.",
+      "Advocate for practical, transparent and science-based regulation.",
+      "Promote safe patient access and responsible dispensing models.",
+      "Build partnerships between farmers, health professionals, researchers, investors and communities.",
+      "Encourage ethical business conduct, environmental stewardship and inclusive participation."
+    ]
+  }
 ];

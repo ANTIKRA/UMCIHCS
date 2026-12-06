@@ -80,3 +80,5 @@
 .site-header .brand img{width:72px;height:72px;object-fit:contain;flex-shrink:0}
 @media(max-width:760px){.site-header .header-inner{height:82px}.site-header .brand img{width:62px;height:62px}.site-header .brand strong{font-size:clamp(20px,5.5vw,25px)}.site-header .brand small{font-size:clamp(7px,2.1vw,9px)}}
 @media(max-width:360px){.site-header .brand img{width:54px;height:54px}.site-header .brand{gap:6px}}
+
+.board-card-heading{margin-top:18px;font-weight:600;color:var(--ink)}.board-card-points{margin:10px 0 0;padding-left:1.2em;color:var(--muted);font-size:14px;line-height:1.65}.board-card-points li+li{margin-top:6px}.resource-card .board-card-points{margin-top:10px}

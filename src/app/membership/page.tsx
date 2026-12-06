@@ -23,7 +23,7 @@ const requirements = [
   {title:"General requirements", items:["Completed and signed membership application form", "Copy of National ID or Passport.", "Recent passport photograph.", "Copies of National ID or Passport of two attesting witnesses, where applicable.", "Short mission alignment statement."]},
   {title:"Additional requirements for business applicants, where applicable", items:["Valid regulatory licence or permit.", "Certificate of Incorporation.", "URA TIN documentation.", "Certified board resolution authorizing the representative."]}
 ];
-const notices = ["Submission of an application or payment of membership fees does not automatically confer membership.", "Membership is subject to Executive Committee vetting.", "Membership does not constitute a regulatory licence or authorization to undertake regulated cannabis or hemp activities.", "Membership benefits are facilitated opportunities, subject to eligibility and availability, and d not guarantee outcomes."];
+const notices = ["Submission of an application or payment of membership fees does not automatically confer membership.", "Membership is subject to Executive Committee vetting.", "Membership does not constitute a regulatory licence or authorization to undertake regulated cannabis or hemp activities.", "Membership benefits are facilitated opportunities, subject to eligibility and availability, and do not guarantee outcomes."];
 const formFile = "membership-application-form.pdf";
 function available(path:string){return existsSync(join(process.cwd(),"public",path));}
 function DocumentLink({file, children, className}:{file:string;children:React.ReactNode;className?:string}){
