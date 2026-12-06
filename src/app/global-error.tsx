@@ -18,7 +18,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
               The website encountered an unexpected problem. Try loading it again, or return to the homepage.
             </p>
             <div className="global-error-actions">
-              <button type="button" onClick={reset}>Try again ↗</button>
+              <button type="button" onClick={reset}>Try again</button>
               <Link href="/">Back to home</Link>
             </div>
           </div>

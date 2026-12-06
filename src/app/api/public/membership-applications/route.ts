@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    if(Number(request.headers.get("content-length")??0)>5*1024*1024)return NextResponse.json({error:"Attachments are too large."},{status:413});
+    if(Number(request.headers.get("content-length")??0)>5*1024*1024)return NextResponse.json({error:"Unable to upload the attachments. Please choose different files."},{status:413});
     const form = await request.formData();
     const result = await submitMembershipApplication(form);
     return NextResponse.json(result, { status: result.accepted ? 201 : 400 });
