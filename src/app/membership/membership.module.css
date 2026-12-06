@@ -8,3 +8,5 @@
 .actions>a:last-child:not(.primary){display:inline-flex;align-items:center;justify-content:center;padding:12px;color:var(--member-green);font-weight:600;text-decoration:underline;text-underline-offset:4px}.ready .actions>a:last-child:not(.primary){color:#fff}
 
 .trackPrompt{margin-top:20px}.trackPrompt a{color:var(--member-green);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+@media(max-width:760px){.hero{padding-block:38px}.hero h1{font-size:clamp(34px,9vw,42px);line-height:1.1}.page h2{font-size:clamp(27px,7vw,34px);line-height:1.14}.intro{font-size:15px;line-height:1.65}.section{padding-block:44px}.benefitBody h3,.category h3,.requirements h3{font-size:21px}.benefits{gap:16px;margin-top:24px}.ready{gap:20px}.number{font-size:26px}}
