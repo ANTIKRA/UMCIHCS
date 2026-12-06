@@ -6,3 +6,5 @@
 @media(prefers-reduced-motion:reduce){.photo img,.download,.primary{transition:none}.benefit:hover .photo img{transform:none}}
 
 .actions>a:last-child:not(.primary){display:inline-flex;align-items:center;justify-content:center;padding:12px;color:var(--member-green);font-weight:600;text-decoration:underline;text-underline-offset:4px}.ready .actions>a:last-child:not(.primary){color:#fff}
+
+.trackPrompt{margin-top:20px}.trackPrompt a{color:var(--member-green);font-weight:600;text-decoration:underline;text-underline-offset:4px}
