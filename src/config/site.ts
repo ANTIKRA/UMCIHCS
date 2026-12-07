@@ -21,4 +21,5 @@ export const navigation = [
   { label: "Membership", href: "/membership" },
   { label: "Resources", href: "/resources" },
   { label: "Contact", href: "/contact" },
+  { label: "Admin", href: "/portal/login" },
 ];
