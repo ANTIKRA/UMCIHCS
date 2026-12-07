@@ -43,3 +43,25 @@ body:has(.portal-root),body:has(.portal-login){background:#f3f6f4;color:var(--po
 @media(max-width:480px){.portal-member-summary{grid-template-columns:1fr}.portal-reply-form textarea{min-height:88px}}
 
 .portal-badge.status-pending_payment{background:#fff0cc;color:#80520c}
+
+.portal-login{min-height:100dvh;grid-template-columns:minmax(280px,.85fr) minmax(0,1.15fr)}
+.portal-login-brand{min-height:100dvh;padding:clamp(30px,5vw,64px)}
+.portal-login-brand>div{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:16px;row-gap:3px;align-items:center}
+.portal-login-brand img{grid-row:1/3;width:64px;height:64px}
+.portal-login-brand>div strong{font-size:22px;line-height:1.1;align-self:end}
+.portal-login-brand>div span{font-size:12px;line-height:1.3;align-self:start}
+.portal-login-brand blockquote{font-size:clamp(30px,3.3vw,43px)}
+.portal-login-brand>p{font-size:12px;line-height:1.6}
+.portal-login-panel{min-width:0;padding:clamp(28px,5vw,64px)}
+.portal-login-panel>div{max-width:430px;min-width:0}
+.portal-login-panel h1{font-size:clamp(28px,3vw,38px);line-height:1.16;overflow-wrap:normal}
+.portal-login-panel .portal-kicker{font-size:10px;margin-bottom:10px}
+.portal-login-panel>div>p:not(.portal-kicker){font-size:15px;line-height:1.6;margin-top:12px}
+.portal-login-panel>div>small{font-size:12px;line-height:1.5;margin-top:22px}
+.portal-login-form{margin-top:26px}
+.portal-login-form>label:not(.portal-check){font-size:14px;font-weight:600;margin-bottom:18px}
+.portal-login-form input[type=email],.portal-login-form input[type=password]{width:100%;min-width:0;min-height:48px;font-size:16px}
+.portal-login-form .portal-check{font-size:14px;line-height:1.4}
+.portal-login-form>button{min-height:48px;font-size:15px}
+@media(max-width:780px){.portal-login{display:flex;flex-direction:column;min-height:100dvh}.portal-login-brand{display:block;min-height:0;padding:22px 24px}.portal-login-brand::after,.portal-login-brand blockquote,.portal-login-brand>p{display:none}.portal-login-brand>div{grid-template-columns:48px minmax(0,1fr);column-gap:12px;max-width:430px;margin:auto}.portal-login-brand img{width:48px;height:48px}.portal-login-brand>div strong{font-size:19px}.portal-login-brand>div span{font-size:11px}.portal-login-panel{display:flex;align-items:flex-start;justify-content:center;min-height:0;flex:1;padding:clamp(32px,7vh,56px) 24px 40px}.portal-login-panel h1{font-size:clamp(26px,7vw,34px)}}
+@media(max-width:360px){.portal-login-brand{padding:18px 18px}.portal-login-panel{padding:30px 18px}.portal-login-panel h1{font-size:25px}}
