@@ -1,66 +1,24 @@
-# UMCIHCS corporate web app
+# UMCIHCS website
 
-A locally maintained Next.js application for the Uganda Medical Cannabis and Industrial Hemp Cooperative Society. This is a new design; the earlier website was used only to recover identity and project context.
+The public website for the Uganda Medical Cannabis and Industrial Hemp Cooperative Society.
 
-- Production: https://umcihcs.antikra.com
-- Source: https://github.com/DevzoraTech/UMCIHCS
+## Development
 
-## Run locally
-
-Node.js 22 is recommended (`nvm use`).
+Use Node.js 22 or later.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open http://localhost:3000. For a production preview, run `npm run build` followed by `npm start`.
+Open http://localhost:3000. Run `npm test` and `npm run build` to validate changes.
 
-## Pages and features
+## Application services
 
-- Home, About, Leadership, Gallery, Focus Areas and three focus detail pages.
-- Membership, membership application, Contact and Privacy.
-- Searchable/filterable resources and three introductory articles.
-- Responsive navigation, keyboard-accessible gallery viewer and membership FAQs.
-- User-provided badge, brand artwork and three company photographs; clearly labeled placeholders for outstanding portraits.
-- Validated contact and membership forms with spam protection, direct submission and an email fallback.
+Membership applications, tracking and resources use the cooperative API. Contact enquiries are submitted to the API with a separate hosted-form fallback. The administrator link opens the VPS dashboard.
 
-## Forms
+Set `NEXT_PUBLIC_API_ORIGIN` to override the API origin and `NEXT_PUBLIC_ENQUIRY_API_URL` to override the enquiry endpoint. Online payment is hidden unless `NEXT_PUBLIC_PAYMENTS_ENABLED` is set to `true` before building. Enable it only after the payment provider is configured and tested.
 
-The contact and membership forms submit to Netlify Forms. Verified submissions are stored in the project Forms dashboard and trigger a notification to `bonnykapere@gmail.com`. Both forms include a honeypot, client-side validation and a mailto fallback if hosted delivery cannot be confirmed.
+## Content
 
-## Validation
-
-```sh
-npm run lint
-npm run typecheck
-npm test
-npm run build
-```
-
-Browser checks and screenshots are described in `docs/verification.md`. The npm audit currently reports five high-severity development-tool dependency entries arising from `braces` through the Next ESLint plugin. The installed latest `braces` release has no patched version at the time of setup. The audit's suggested fix downgrades Next's ESLint configuration to v14 and is not applied. ESLint 10 executes successfully, although some upstream plugins still declare peer support only through ESLint 9.
-
-## Content and assets
-
-- Site identity and navigation: `src/config/site.ts`.
-- Focus areas, resources and photo metadata: `src/content/`.
-- Original company images: `public/images/`.
-- Reusable layouts and UI: `src/presentation/components/`.
-- The three director cards are placeholders, not representations of actual named directors.
-- Introductory copy is draft website copy; no claims about licenses, membership counts, founding dates, fees or named leadership are added.
-
-See `docs/assets.md` for image provenance and the generated landscape prompt. Add approved director names, roles, biographies and photographs before publication. Review the final content and privacy notice with the cooperative.
-
-## Netlify
-
-`netlify.toml` specifies the build and Node version. Netlify's Next.js support and form detection handle the application and its forms; do not use a static export. The production project is `umcihcs-uganda`, and `NEXT_PUBLIC_SITE_URL` is configured so the sitemap uses the custom domain.
-
-The current production deployment was uploaded with Netlify CLI. The GitHub repository is not yet connected to Netlify's continuous-deployment webhook; connect it in the Netlify project dashboard when automatic deploys from `main` are desired.
-
-See `docs/architecture.md` for dependency boundaries.
-
-## Administrator account security
-
-Set `MFA_ENCRYPTION_KEY` in the hosting environment to a base64-encoded 32-byte random key. Generate a key securely with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep a secure backup outside the repository; losing or changing it prevents enrolled administrators from signing in. Administrators can enroll under Account security and must save their single-use recovery codes before signing in again. Enrollment is individual and optional until enabled.
-
-Contact enquiries are sent to the API and the hosted form endpoint. Set `NEXT_PUBLIC_ENQUIRY_API_URL` before building to override the API endpoint. The API must allow the frontend origin. The hosted form remains available if the API cannot be reached.
+Site identity and navigation are in `src/config/site.ts`. Page content is in `src/content/`, and reusable components are in `src/presentation/components/`.
