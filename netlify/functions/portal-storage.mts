@@ -27,7 +27,7 @@ export default async function handler(request:Request){
   if(!input.store||!allowedStores.has(input.store))return bad("Invalid store.");
   const store=getStore(input.store);
   if(input.action==="read-json"){
-    const record=await store.getWithMetadata(input.key,{type:"json"});
+    const record=await store.getWithMetadata(input.key,{type:"json",consistency:"strong"});
     return new Response(JSON.stringify({data:record?.data??null,etag:record?.etag}),{headers:json});
   }
   if(input.action==="write-json"){

@@ -12,7 +12,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:security": "tsx --test tests/two-factor.test.ts"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.4",
@@ -30,6 +31,7 @@
     "eslint": "9.39.5",
     "eslint-config-next": "^16.5.1",
     "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "6.0.3"
   },
   "type": "module"

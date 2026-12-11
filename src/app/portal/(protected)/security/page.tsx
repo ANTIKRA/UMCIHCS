@@ -1,0 +1,2 @@
+import { TwoFactorSettings } from "@/presentation/components/portal/two-factor-settings";
+export default function SecurityPage(){return <div className="portal-narrow"><header className="portal-page-head"><div><p>Administration</p><h1>Account security</h1><span>Protect your administrator account with an authenticator app.</span></div></header><section className="portal-panel portal-settings"><TwoFactorSettings/></section></div>;}

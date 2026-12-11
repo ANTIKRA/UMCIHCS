@@ -58,3 +58,7 @@ See `docs/assets.md` for image provenance and the generated landscape prompt. Ad
 The current production deployment was uploaded with Netlify CLI. The GitHub repository is not yet connected to Netlify's continuous-deployment webhook; connect it in the Netlify project dashboard when automatic deploys from `main` are desired.
 
 See `docs/architecture.md` for dependency boundaries.
+
+## Administrator account security
+
+Set `MFA_ENCRYPTION_KEY` in the hosting environment to a base64-encoded 32-byte random key. Generate a key securely with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep a secure backup outside the repository; losing or changing it prevents enrolled administrators from signing in. Administrators can enroll under Account security and must save their single-use recovery codes before signing in again. Enrollment is individual and optional until enabled.

@@ -14,6 +14,7 @@ const links = [
   { href: "/portal/membership/members", label: "Members", icon: "people" },
   { href: "/portal/membership/register", label: "Register member", icon: "plus" },
   { href: "/portal/settings", label: "Settings", icon: "settings" },
+  { href: "/portal/security", label: "Account security", icon: "settings" },
 ] as const;
 
 function PortalIcon({ name }: { name: string }) {
@@ -33,7 +34,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   const [open, setOpen] = useState(false);
   const [search,setSearch]=useState("");
   const applicationDetail=path.includes("/membership/applications/");
-  const pageTitle=path==="/portal/dashboard"?"Dashboard":applicationDetail?"Application Details":path.includes("/membership/members")?"Members":path.includes("/membership/register")?"Register Member":path.includes("/settings")?"Settings":"Membership Applications";
+  const pageTitle=path==="/portal/dashboard"?"Dashboard":applicationDetail?"Application Details":path.includes("/membership/members")?"Members":path.includes("/membership/register")?"Register Member":path.includes("/security")?"Account security":path.includes("/settings")?"Settings":"Membership Applications";
   const pageSubtitle=path==="/portal/dashboard"?"A concise view of membership activity.":applicationDetail?"Membership Applications  /  Application Details":path.includes("/membership/members")?"View and manage the cooperative membership register":path.includes("/membership/register")?"Create a direct membership record":path.includes("/settings")?"Portal configuration and account security.":"Review, process and manage membership applications for UMCIHCS.";
   async function signOut() { await authClient.signOut(); router.replace("/portal/login"); router.refresh(); }
   function globalSearch(event:FormEvent){event.preventDefault();const value=search.trim();router.push(`/portal/membership/applications${value?`?q=${encodeURIComponent(value)}`:""}`);}
@@ -45,6 +46,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
         {links.slice(1,3).map(link=><Link key={link.href} href={link.href} onClick={()=>setOpen(false)} aria-current={path.startsWith(link.href)?"page":undefined}><PortalIcon name={link.icon}/>{link.label}</Link>)}
         {hasPermission(actor,"members:create")&&<Link href={links[3].href} onClick={()=>setOpen(false)} aria-current={path.startsWith(links[3].href)?"page":undefined}><PortalIcon name={links[3].icon}/>{links[3].label}</Link>}
         {hasPermission(actor,"settings:view")&&<Link href={links[4].href} onClick={()=>setOpen(false)} aria-current={path.startsWith(links[4].href)?"page":undefined}><PortalIcon name={links[4].icon}/>{links[4].label}</Link>}
+        <Link href={links[5].href} onClick={()=>setOpen(false)} aria-current={path.startsWith(links[5].href)?"page":undefined}><PortalIcon name={links[5].icon}/>{links[5].label}</Link>
       </nav>
       <div className="portal-sidebar-note"><strong>Legal People.<br/>Sustainable Plants.<br/>A Healthier Uganda.</strong><i/><small>Cooperatives for<br/>People, Plants and Prosperity.</small></div>
     </aside>
