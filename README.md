@@ -63,4 +63,4 @@ See `docs/architecture.md` for dependency boundaries.
 
 Set `MFA_ENCRYPTION_KEY` in the hosting environment to a base64-encoded 32-byte random key. Generate a key securely with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`. Keep a secure backup outside the repository; losing or changing it prevents enrolled administrators from signing in. Administrators can enroll under Account security and must save their single-use recovery codes before signing in again. Enrollment is individual and optional until enabled.
 
-Contact enquiries can be sent to the API by setting `NEXT_PUBLIC_ENQUIRY_API_URL` to the complete HTTPS enquiry endpoint before building the frontend. Configure the API to allow the frontend origin. Until this setting is provided, the form continues using the existing hosted form endpoint.
+Contact enquiries are sent to the API and the hosted form endpoint. Set `NEXT_PUBLIC_ENQUIRY_API_URL` before building to override the API endpoint. The API must allow the frontend origin. The hosted form remains available if the API cannot be reached.
