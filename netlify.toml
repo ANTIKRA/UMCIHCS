@@ -3,3 +3,4 @@
   publish = ".next"
 [build.environment]
   NODE_VERSION = "22"
+  NEXT_PUBLIC_PAYMENTS_ENABLED = "true"
