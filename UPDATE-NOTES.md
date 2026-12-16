@@ -1,0 +1,7 @@
+# UMCIHCS membership update
+
+Source snapshot with application/payment/approval emails, email OTP, fee acknowledgement and document previews. Existing payment amounts are unchanged. New applications use category-specific environment fees (fallback to existing membership fee), UGX 20,000 per share and 3% rounded up surcharge. Confirm gateway charging configuration to avoid double charging. Fees are not yet editable in the portal.
+
+Before deployment: configure RESEND_API_KEY, verified EMAIL_FROM, MEMBERSHIP_NOTIFICATION_EMAIL, existing payment and storage settings. Mandatory email OTP will prevent login if email delivery is unavailable. Existing authenticator MFA remains required where enrolled. Test with sandbox payment and test accounts. Do not replace production environment variables or storage.
+
+Run npm ci, npm run typecheck, npm test, npm run test:security, npm run build on the target platform. Static TypeScript check and 16 existing tests passed in the review environment. Security test execution blocked by Windows esbuild binary on Linux. Production build and live integrations not verified. Persistent notification retries, webhook reconciliation, portal fee editor and assisted submission workflow are not implemented. Existing payment callback/tracking verification remains in use. Existing portal redirect configuration retained; deploy API changes to the API host as well as public frontend.

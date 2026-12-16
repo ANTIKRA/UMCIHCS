@@ -5,6 +5,7 @@ export interface MembershipRepository {
   listApplications(filters?: ApplicationFilters): Promise<MembershipApplicationSummary[]>;
   getApplication(id: string): Promise<MembershipApplicationDetail | null>;
   createApplication(application: NewApplication): Promise<{ id: string; reference: string }>;
+  acknowledgePayment(id:string):Promise<void>;
   savePaymentLink(id: string, link: string): Promise<void>;
   confirmPayment(id: string, transactionId: string): Promise<void>;
   updateApplicationStatus(id: string, status: ApplicationStatus, actorId: string, actorName: string, reason?: string): Promise<void>;

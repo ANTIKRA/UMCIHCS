@@ -15,6 +15,7 @@ export class DemoMembershipRepository implements MembershipRepository {
   async getApplication(id:string){return demoApplications.find(item=>item.id===id||item.reference===id)??null;}
   async createApplication(_input:NewApplication):Promise<{id:string;reference:string}>{throw new Error("Submission is not configured in demo mode.");}
   async updateApplicationStatus(id:string,status:ApplicationStatus){const item=demoApplications.find(x=>x.id===id);if(item)item.status=status;}
+  async acknowledgePayment(_id:string){throw new Error("Demo mode");}
   async savePaymentLink(){throw new Error("Payments disabled in demo mode.");}
   async confirmPayment(){throw new Error("Payments disabled in demo mode.");}
   async addReviewNote(id:string,body:string,_actorId:string,actorName:string){const item=demoApplications.find(x=>x.id===id);item?.notes.unshift({id:crypto.randomUUID(),body,authorName:actorName,createdAt:new Date().toISOString()});}
