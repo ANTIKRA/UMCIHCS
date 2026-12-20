@@ -13,7 +13,7 @@ test('administrator applications require access and use the admin sequence', asy
   const database = {pool:{connect:async()=>client,query:async()=>({rows:[{application_intake_open:true,ordinary_membership_fee:500000,business_membership_fee:500000}]})}};
   const auth = {actor:async(token:string)=>token === 'allowed' ? {name:'Test administrator',role:'membership_admin',roles:['membership_admin']} : null};
   const controller = new MembershipController(database as never,auth as never);
-  const body = {membership_category:'ordinary',full_name:'Test Applicant',district_city:'Kampala',phone_primary:'+256700000000',email:'person@example.com',shares:'2',declaration_accurate:'on',declaration_review:'on',policy_acknowledged:'on',policy_version:'2026-12-03'};
+  const body = {date_received:'2026-12-20',membership_category:'ordinary',full_name:'Test Applicant',district_city:'Kampala',phone_primary:'+256700000000',email:'person@example.com',shares:'2',declaration_accurate:'on',declaration_review:'on',policy_acknowledged:'on',policy_version:'2026-12-03'};
   const files = [
     {fieldname:'signed_form',originalname:'form.pdf',mimetype:'application/pdf',buffer:Buffer.from('%PDF-1.4'),size:8},
     {fieldname:'identity',originalname:'id.pdf',mimetype:'application/pdf',buffer:Buffer.from('%PDF-1.4'),size:8},

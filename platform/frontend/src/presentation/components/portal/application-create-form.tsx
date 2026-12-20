@@ -7,10 +7,11 @@ export function ApplicationCreateForm() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [reference, setReference] = useState("");
-  function next() {
+  const [paymentUrl,setPaymentUrl]=useState("");
+  async function next() {
     const fields = document.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-applicant-field]");
     for (const field of fields) if (!field.reportValidity()) return;
-    setStep(1);
+    setBusy(true);setMessage("");try{const email=document.querySelector<HTMLInputElement>('[name="email"]')?.value,phone=document.querySelector<HTMLInputElement>('[name="phone_primary"]')?.value;const response=await fetch('/api/portal/applications/check-duplicates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,phone})});const result=await response.json();if(!response.ok)throw new Error(result.error??'Could not check existing applications.');if(result.items.length&&!window.confirm(`Existing application(s): ${result.items.map((item:{reference:string;applicantName:string})=>`${item.reference} — ${item.applicantName}`).join(', ')}. Continue creating another application?`))return;setStep(1)}catch(error){setMessage(error instanceof Error?error.message:'Could not check existing applications.')}finally{setBusy(false)}
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -19,15 +20,16 @@ export function ApplicationCreateForm() {
       const response = await fetch("/api/portal/membership-applications", { method: "POST", body: new FormData(event.currentTarget) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Application could not be saved.");
-      setReference(result.reference);
+      setReference(result.reference);setPaymentUrl(result.paymentUrl??"");
     } catch (error) { setMessage(error instanceof Error ? error.message : "The service is unavailable."); }
     finally { setBusy(false); }
   }
-  if (reference) return <section className="portal-panel portal-register-form"><h2>Application saved</h2><p>Application ID: <strong>{reference}</strong></p><p>Online payment is not available yet. Contact the cooperative for the next steps.</p><Link className="portal-primary-button" href="/portal/membership/applications">Back to applications</Link></section>;
+  if (reference) return <section className="portal-panel portal-register-form"><h2>Application saved</h2><p>Application ID: <strong>{reference}</strong></p><p>The applicant’s acknowledgement and payment link have been queued for email. Payment must be verified before review.</p>{paymentUrl&&<a href={paymentUrl}>Open the payment page</a>}<Link className="portal-primary-button" href="/portal/membership/applications">Back to applications</Link></section>;
   return <form className="portal-panel portal-register-form" onSubmit={submit}>
     <div hidden={step !== 0}>
       <h2>Application information</h2><p>Provide the applicant’s details.</p>
       <div className="portal-form-grid">
+        <label>Date received *<input data-applicant-field name="date_received" type="date" required /></label>
         <label>Membership category *<select data-applicant-field name="membership_category" required defaultValue=""><option value="" disabled>Select category</option><option value="ordinary">Ordinary member</option><option value="business">Business member</option></select></label>
         <label>Full legal name *<input data-applicant-field name="full_name" minLength={2} maxLength={180} required /></label>
         <label>Gender (optional)<select name="gender" defaultValue=""><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
@@ -36,7 +38,7 @@ export function ApplicationCreateForm() {
         <label>Email address *<input data-applicant-field name="email" type="email" maxLength={200} required /></label>
         <label>Number of shares *<input data-applicant-field name="shares" type="number" min="2" max="100000" defaultValue="2" required /></label>
       </div>
-      <footer><Link href="/portal/membership/applications">Cancel</Link><button type="button" className="portal-primary-button" onClick={next}>Next: Supporting documents</button></footer>
+      {message&&<p role="alert" className="portal-form-error">{message}</p>}<footer><Link href="/portal/membership/applications">Cancel</Link><button type="button" disabled={busy} className="portal-primary-button" onClick={next}>Next: Supporting documents</button></footer>
     </div>
     <div hidden={step !== 1}>
       <h2>Supporting documents</h2><p>Upload the documents for the applicant.</p>

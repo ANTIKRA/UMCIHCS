@@ -14,6 +14,7 @@ export type MembershipApplicationSummary = {
   status: ApplicationStatus;
   submittedAt: string;
   reviewedAt: string | null;
+  paidAt?: string | null;
 };
 
 export type ReviewNote = { id: string; body: string; authorName: string; createdAt: string };
@@ -26,7 +27,9 @@ export type MembershipApplicationDetail = MembershipApplicationSummary & {
   data: Record<string, unknown>;
   document: ApplicationDocument | null;
   documents?: ApplicationDocument[];
-  payment?: { reference: string; amount: number; transactionId?: string; paidAt?: string; link?: string };
+  informationRequests?: {id:string;requestText:string;createdAt:string;acceptedAt:string|null}[];
+  officeReceipts?: {id:string;reference:string;amount:number;method:string;receivedOn:string;status:string;rejectionReason?:string|null}[];
+  payment?: { baseAmount?:number; reference: string; amount: number; transactionId?: string; paidAt?: string; link?: string };
   rejectionReason?: string;
   notes: ReviewNote[];
   timeline: ApplicationEvent[];
