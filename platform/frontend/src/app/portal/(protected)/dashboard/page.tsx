@@ -1,0 +1,25 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { authorizedPortalActor } from "@/modules/identity/application/session";
+import { hasPermission, roleLabel } from "@/modules/identity/application/permissions";
+import { membershipRepository } from "@/modules/membership/infrastructure/repository-factory";
+import { backendGet } from "@/modules/shared/infrastructure/backend-client";
+
+export const dynamic = "force-dynamic";
+type Payment={amount:number;status:string;paid_at:string|null};
+export default async function DashboardPage(){
+ const actor=await authorizedPortalActor("dashboard:view");if(!actor)redirect("/portal/login");
+ const canView=hasPermission(actor,"applications:view"),canFinance=hasPermission(actor,"finance:manage");
+ const repository=membershipRepository();
+ const [applications,members,payments,shares,printRequests]=await Promise.all([canView?repository.listApplications():[],canView?repository.listMembers():[],canFinance?backendGet<{items:Payment[]}>("/api/portal/payments").then(r=>r.items):[],hasPermission(actor,"shares:view")?backendGet<{items:{shares:number}[]}>("/api/portal/shares").then(r=>r.items):[],hasPermission(actor,"members:create")?backendGet<{items:{assignedTo:string}[]}>("/api/portal/print-requests").then(r=>r.items):[]]);
+ const pending=applications.filter(a=>["pending","under_review"].includes(a.status)).length;
+ const awaiting=applications.filter(a=>a.status==="clarification_requested").length;
+ const date=new Date();const paid=payments.filter(p=>p.status==="paid"&&p.paid_at&&new Date(p.paid_at).getUTCMonth()===date.getUTCMonth()&&new Date(p.paid_at).getUTCFullYear()===date.getUTCFullYear()).reduce((sum,p)=>sum+Number(p.amount),0);
+ const months=Array.from({length:6},(_,i)=>{const month=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()-5+i,1));return {label:new Intl.DateTimeFormat("en-UG",{month:"short",timeZone:"Africa/Kampala"}).format(month),count:applications.filter(a=>{const d=new Date(a.submittedAt);return d.getUTCMonth()===month.getUTCMonth()&&d.getUTCFullYear()===month.getUTCFullYear();}).length};});
+ const max=Math.max(1,...months.map(m=>m.count));
+ return <div className="admin-dashboard"><header className="admin-page-heading"><div><h1>Dashboard</h1><p>Welcome back, {roleLabel(actor.role)}.</p></div></header>
+ <section className="admin-kpis">{canView&&<><article><span>Total members</span><strong>{members.length}</strong><small>Membership register</small></article><article><span>Pending applications</span><strong>{pending}</strong><small>Awaiting review</small></article></>}{canFinance&&<article><span>Revenue collected</span><strong>UGX {paid.toLocaleString("en-UG")}</strong><small>Verified payments this month</small></article>}{hasPermission(actor,"shares:view")&&<article><span>Allocated shares</span><strong>{shares.reduce((sum,item)=>sum+Number(item.shares),0).toLocaleString("en-UG")}</strong><small>Paid and approved applications</small></article>}</section>
+ <div className="admin-dashboard-grid"><section className="admin-card"><h2>Action centre</h2>{canView?<><Link href="/portal/membership/applications?status=pending">Applications awaiting review <strong>{pending}</strong><span>›</span></Link><Link href="/portal/membership/applications?status=clarification_requested">Applications awaiting information <strong>{awaiting}</strong><span>›</span></Link>{hasPermission(actor,"members:create")&&<Link href="/portal/enquiries">Website enquiries <span>›</span></Link>}{hasPermission(actor,"members:create")&&<Link href="/portal/membership/members#print-requests">Print requests assigned to you <strong>{printRequests.filter(item=>item.assignedTo===actor.id).length}</strong><span>›</span></Link>}</>:<p>Select a workspace from the navigation.</p>}</section>
+ <section className="admin-card"><h2>Quick actions</h2><div className="admin-quick">{hasPermission(actor,"members:create")&&<><Link href="/portal/membership/applications/new"><span>＋</span>New application</Link><Link href="/portal/membership/applications"><span>✓</span>Review applications</Link></>}{hasPermission(actor,"resources:manage")&&<Link href="/portal/resources"><span>◎</span>Manage website</Link>}{canFinance&&<Link href="/portal/finance"><span>▣</span>View finance</Link>}</div></section></div>
+ {canView&&<div className="admin-dashboard-grid"><section className="admin-card"><h2>Membership application trends</h2><p>Applications received over the last six months</p><div className="admin-bars">{months.map((month,i)=><div key={i}><strong>{month.count}</strong><span style={{height:`${Math.max(3,Math.round(month.count/max*110))}px`}}/><small>{month.label}</small></div>)}</div></section><section className="admin-card"><h2>Recent applications</h2>{applications.slice(0,5).map(item=><Link key={item.id} href={`/portal/membership/applications/${item.id}`}><span>{item.applicantName}</span><small>{new Date(item.submittedAt).toLocaleDateString("en-UG",{timeZone:"Africa/Kampala"})}</small></Link>)}{!applications.length&&<p>No applications received yet.</p>}</section></div>}</div>;
+}

@@ -1,0 +1,4 @@
+import {test} from 'node:test';
+import {strict as assert} from 'node:assert';
+import {MembershipController} from '../src/membership.js';
+test('verification limits fields and disables caching',async()=>{const row={member_number:'TEST01',display_name:'Example Member',member_type:'individual',status:'active',admitted_at:'2026-01-01',email:'private@example.test'};const controller=new MembershipController({pool:{query:async()=>({rows:[row]})}} as never,{} as never);const headers:Record<string,string>={};const result=await controller.verifyMember('f0a7ce3e-349a-42cc-ae08-75de7ac53f80',{setHeader:(key:string,value:string)=>{headers[key]=value}} as never);assert.deepEqual(Object.keys(result).sort(),['category','memberNumber','memberSince','name','status']);assert.equal(headers['Cache-Control'],'no-store');await assert.rejects(controller.verifyMember('invalid',{} as never),(e:any)=>e.getStatus()===404)});

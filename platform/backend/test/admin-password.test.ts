@@ -1,0 +1,4 @@
+import {test} from 'node:test';
+import {strict as assert} from 'node:assert';
+import {AdminPasswordController} from '../src/admin-password.js';
+test('password reset is single use and revokes existing sessions',async()=>{let valid=true,revoked=false,updated=false;const client={release(){},query:async(sql:string)=>{if(sql.startsWith('SELECT administrator_id'))return{rows:valid?[{administrator_id:'admin'}]:[]};if(sql.startsWith('DELETE FROM admin_password_resets'))valid=false;if(sql.startsWith('DELETE FROM sessions'))revoked=true;if(sql.startsWith('UPDATE administrators'))updated=true;return{rows:[],rowCount:1}}};const controller=new AdminPasswordController({pool:{connect:async()=>client}} as never);const input={token:'a'.repeat(64),password:'a sufficiently long new password'};assert.deepEqual(await controller.reset(input),{ok:true});assert.equal(updated,true);assert.equal(revoked,true);await assert.rejects(controller.reset(input),(e:any)=>e.getStatus()===400)});

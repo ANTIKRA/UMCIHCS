@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS finance_cash_accounts (account_id uuid PRIMARY KEY REFERENCES finance_accounts(id), updated_by uuid NOT NULL REFERENCES administrators(id), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS finance_cash_flow_lines (line_id uuid PRIMARY KEY REFERENCES finance_journal_lines(id), activity text NOT NULL CHECK(activity IN ('operating','investing','financing','transfer')), updated_by uuid NOT NULL REFERENCES administrators(id), updated_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS finance_bank_credits (id uuid PRIMARY KEY, reference text NOT NULL, amount bigint NOT NULL CHECK(amount>0), received_on date NOT NULL, created_by uuid NOT NULL REFERENCES administrators(id), created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS finance_bank_credits_reference_idx ON finance_bank_credits(lower(reference));

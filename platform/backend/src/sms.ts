@@ -1,0 +1,5 @@
+export async function sendSms(to:string,message:string):Promise<boolean>{
+ const mode=process.env.AFRICASTALKING_MODE,username=process.env.AFRICASTALKING_USERNAME,key=process.env.AFRICASTALKING_API_KEY,sender=process.env.AFRICASTALKING_SENDER_ID;if(!['sandbox','live'].includes(mode??'')||!username||!key||!/^\+[1-9]\d{7,14}$/.test(to))return false;if(mode==='sandbox'&&username!=='sandbox')return false;
+ const params=new URLSearchParams({username,to,message});if(sender)params.set('from',sender);const host=mode==='sandbox'?'https://api.sandbox.africastalking.com':'https://api.africastalking.com';
+ try{const response=await fetch(`${host}/version1/messaging`,{method:'POST',headers:{apiKey:key,Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},body:params.toString(),signal:AbortSignal.timeout(10000)});if(!response.ok)return false;const payload=await response.json() as {SMSMessageData?:{Recipients?:{number?:string;statusCode?:number}[]}};return payload.SMSMessageData?.Recipients?.some(item=>item.number===to&&[100,101,102].includes(Number(item.statusCode)))??false;}catch{return false;}
+}

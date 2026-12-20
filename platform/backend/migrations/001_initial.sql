@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS administrators (id uuid PRIMARY KEY, name text NOT NULL, email text NOT NULL UNIQUE, role text NOT NULL CHECK (role IN ('super_admin','membership_admin','reviewer','viewer')), password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, administrator_id uuid NOT NULL REFERENCES administrators(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS sessions_admin_idx ON sessions(administrator_id);
+CREATE TABLE IF NOT EXISTS enquiries (id uuid PRIMARY KEY, name text NOT NULL, email text NOT NULL, phone text NOT NULL DEFAULT '', organisation text NOT NULL DEFAULT '', kind text NOT NULL, message text NOT NULL, received_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS audit_events (id uuid PRIMARY KEY, actor_id uuid REFERENCES administrators(id), action text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());

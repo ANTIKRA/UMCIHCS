@@ -1,0 +1,1 @@
+ALTER TABLE administrators ADD COLUMN IF NOT EXISTS phone varchar(40) NOT NULL DEFAULT '';

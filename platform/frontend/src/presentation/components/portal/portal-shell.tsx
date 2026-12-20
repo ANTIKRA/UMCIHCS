@@ -1,0 +1,87 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import type { PortalActor } from "@/modules/identity/application/permissions";
+import { hasPermission, roleLabel } from "@/modules/identity/application/permissions";
+import { authClient } from "@/modules/identity/infrastructure/auth-client";
+import { financeSections } from "@/modules/finance/sections";
+
+const links = [
+  { href: "/portal/dashboard", label: "Dashboard", icon: "grid" },
+  { href: "/portal/membership/applications", label: "Applications", icon: "file" },
+  { href: "/portal/membership/members", label: "Membership", icon: "people" },
+  { href: "/portal/membership/register", label: "Register member", icon: "plus" },
+  { href: "/portal/resources", label: "Website Management", icon: "file" },
+  { href: "/portal/enquiries", label: "Enquiries", icon: "file" },
+  { href: "/portal/settings", label: "Settings", icon: "settings" },
+  { href: "/portal/administrators", label: "User Management", icon: "people" },
+  { href: "/portal/security", label: "Account security", icon: "settings" },
+] as const;
+
+function PortalIcon({ name }: { name: string }) {
+  const paths: Record<string, React.ReactNode> = {
+    grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></>,
+    file: <><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/></>,
+    people: <><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.4-4 2.4-6 6-6s5.6 2 6 6M15 15c3 0 5 1.5 5.5 4.5"/></>,
+    plus: <><circle cx="10" cy="8" r="3"/><path d="M4 20c.4-4 2.4-6 6-6M18 13v8M14 17h8"/></>,
+    layers: <><path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/></>,
+    wallet: <><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h3"/></>,
+    globe: <><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z"/></>,
+    mail: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></>,
+    shield: <><path d="M12 3 20 6v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.6v-.2h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1z"/></>,
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24">{paths[name]}</svg>;
+}
+
+export function PortalShell({ actor, children }: { actor: PortalActor; children: React.ReactNode }) {
+  const path = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [search,setSearch]=useState("");
+  const newApplication=path.endsWith("/membership/applications/new");
+  const applicationDetail=path.includes("/membership/applications/")&&!newApplication;
+  const pageTitle=path==="/portal/dashboard"?"Dashboard":newApplication?"New Application":applicationDetail?"Application Details":path.includes("/shares")?"Share Management":path.includes("/finance")?"Finance":path.includes("/website-content")?"Page Content":path.includes("/correspondence")?"Correspondence":path.includes("/membership/members")?"Membership":path.includes("/membership/register")?"Register Member":path.includes("/security")?"Account security":path.includes("/settings")?"Settings":path.includes("/resources")?"Resources":path.includes("/enquiries")?"Enquiries":path.includes("/administrators")?"Administrators":"Membership Applications";
+  const pageSubtitle=path==="/portal/dashboard"?"A concise view of membership activity.":applicationDetail?"Membership Applications  /  Application Details":path.includes("/membership/members")?"View and manage the cooperative membership register":path.includes("/membership/register")?"Create a direct membership record":path.includes("/settings")?"Portal configuration and account security.":path.includes("/resources")?"Manage website documents.":path.includes("/enquiries")?"Review website enquiries.":path.includes("/administrators")?"Manage administrator access.":"Review, process and manage membership applications for UMCIHCS.";
+  async function signOut() { try { await authClient.signOut(); router.replace("/portal/login"); router.refresh(); } catch { window.alert("Sign out failed. Please try again."); } }
+  function globalSearch(event:FormEvent){event.preventDefault();const value=search.trim();router.push(`/portal/membership/applications${value?`?q=${encodeURIComponent(value)}`:""}`);}
+  function navLink(href:string,label:string,icon:string){return <Link href={href} onClick={()=>setOpen(false)} aria-current={path.startsWith(href)?"page":undefined}><PortalIcon name={icon}/><span>{label}</span></Link>;}
+  return <div className="portal-root">
+    <aside className={open ? "portal-sidebar is-open" : "portal-sidebar"}>
+      <div className="portal-brand"><Image src="/images/umcihcs-badge.jpg" alt="" width={76} height={76}/><span><strong>UMCIHCS</strong><small>ADMINISTRATION</small></span></div>
+      <nav aria-label="Portal navigation">
+        <p className="portal-nav-label">Cooperative</p>
+        {navLink(links[0].href,links[0].label,'grid')}
+        {hasPermission(actor,"applications:view")&&navLink(links[1].href,links[1].label,'file')}
+        {hasPermission(actor,"applications:view")&&navLink(links[2].href,links[2].label,'people')}
+        {hasPermission(actor,"shares:view")&&navLink('/portal/shares','Share Management','layers')}
+        {hasPermission(actor,"finance:manage")&&<details className="portal-finance-nav" open={path.startsWith("/portal/finance")||undefined}><summary><PortalIcon name="wallet"/><span>Finance</span></summary><div>{financeSections.map(section=>{const href=`/portal/finance${section.slug?`/${section.slug}`:""}`;return <Link key={section.label} href={href} onClick={()=>setOpen(false)} aria-current={path===href?"page":undefined}>{section.label}</Link>})}</div></details>}
+        {(hasPermission(actor,"resources:manage")||hasPermission(actor,"members:create"))&&<p className="portal-nav-label">Communications</p>}
+        {hasPermission(actor,"members:create")&&navLink(links[5].href,links[5].label,'mail')}
+        {hasPermission(actor,"members:create")&&navLink('/portal/correspondence','Correspondence','mail')}
+        {hasPermission(actor,"resources:manage")&&navLink('/portal/website-content','Page content','globe')}
+        {hasPermission(actor,"resources:manage")&&navLink(links[4].href,links[4].label,'globe')}
+        <p className="portal-nav-label">Administration</p>
+        {hasPermission(actor,"users:manage")&&navLink(links[7].href,links[7].label,'shield')}
+        {hasPermission(actor,"settings:view")&&navLink(links[6].href,links[6].label,'settings')}
+        {navLink(links[8].href,links[8].label,'shield')}
+      </nav>
+      <div className="portal-sidebar-account"><div className="portal-account-monogram">{actor.name.split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase()}</div><div className="portal-account-details"><strong>{actor.name}</strong><small>{(actor.roles??[actor.role]).map(roleLabel).join(", ")}</small><Link href="/portal/security">My account</Link></div><button type="button" onClick={signOut}>Log out</button></div>
+    </aside>
+    <div className="portal-workspace">
+      <header className="portal-topbar">
+        <button className="portal-menu" type="button" onClick={()=>setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>☰</button>
+        <div className="portal-top-title"><h1>{pageTitle}</h1><p>{pageSubtitle}</p></div>
+        <div className="portal-topbar-spacer"/>
+        {hasPermission(actor,"applications:view")&&<form className="portal-global-search" onSubmit={globalSearch}><span>⌕</span><input aria-label="Search applications" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search applications…"/></form>}
+        <div className="portal-user"><span>{actor.name.split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase()}</span><div><strong>{actor.name}</strong><small>{(actor.roles??[actor.role]).map(roleLabel).join(", ")}</small></div></div>
+        <button className="portal-signout" type="button" onClick={signOut}>⌄<span className="sr-only">Sign out</span></button>
+      </header>
+      <main className="portal-main" id="portal-main">{children}</main>
+    </div>
+    {open&&<button className="portal-overlay" aria-label="Close navigation" onClick={()=>setOpen(false)}/>}
+  </div>;
+}

@@ -1,0 +1,25 @@
+import { Body, Controller, Get, HttpException, Inject, Post, Req } from '@nestjs/common';
+import type { Request } from 'express';
+import { randomBytes,randomUUID } from 'node:crypto';
+import { z } from 'zod';
+import { Database } from './database.js';
+import { AuthService,cookie } from './auth.js';
+import { hashPassword,tokenHash } from './password.js';
+import { sendEmail } from './mail.js';
+
+const roles=z.array(z.enum(['super_admin','membership_admin','financial_admin','content_admin'])).min(1).max(4).refine(value=>new Set(value).size===value.length);
+const token=z.string().regex(/^[a-f0-9]{64}$/);
+@Controller('api')
+export class AdminInvitationsController {
+ constructor(@Inject(Database) private db:Database,@Inject(AuthService) private auth:AuthService){}
+ @Get('portal/administrators/invitations') async list(@Req() req:Request){const actor=await this.auth.actor(req.cookies?.[cookie]);if(!actor)throw new HttpException('Authentication required.',401);if(!actor.roles.includes('super_admin'))throw new HttpException('Access denied.',403);const result=await this.db.pool.query('SELECT id,name,email,phone,roles,expires_at AS "expiresAt",created_at AS "createdAt" FROM admin_invitations WHERE accepted_at IS NULL ORDER BY created_at DESC LIMIT 500');return{items:result.rows};}
+ @Post('portal/administrators/invitations') async invite(@Req() req:Request,@Body() body:unknown){
+  const actor=await this.auth.actor(req.cookies?.[cookie]);if(!actor)throw new HttpException('Authentication required.',401);if(!actor.roles.includes('super_admin'))throw new HttpException('Access denied.',403);
+  const parsed=z.object({name:z.string().trim().min(2).max(120),email:z.email().max(254),phone:z.string().trim().max(40),roles}).strict().safeParse(body);if(!parsed.success)throw new HttpException('Invalid invitation details.',400);
+  const {name,phone,roles:assigned}=parsed.data,email=parsed.data.email.toLowerCase(),id=randomUUID(),secret=randomBytes(32).toString('hex');const origin=process.env.ADMIN_ORIGIN||process.env.FRONTEND_ORIGIN;if(!origin||!process.env.RESEND_API_KEY||!process.env.MAIL_FROM)throw new HttpException('Invitation email is not configured.',503);
+  const client=await this.db.pool.connect();try{await client.query('BEGIN');if((await client.query('SELECT id FROM administrators WHERE lower(email)=$1',[email])).rowCount)throw new HttpException('An administrator with that email already exists.',409);await client.query('DELETE FROM admin_invitations WHERE lower(email)=$1 AND accepted_at IS NULL',[email]);await client.query("INSERT INTO admin_invitations(id,email,name,phone,roles,token_hash,invited_by,expires_at) VALUES($1,$2,$3,$4,$5,$6,$7,now()+interval '48 hours')",[id,email,name,phone,assigned,tokenHash(secret),actor.id]);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'administrator_invited']);await client.query('COMMIT');}catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+  const link=new URL('/portal/activate',origin);link.hash=secret;const sent=await sendEmail(email,'UMCIHCS administrator invitation',`You have been invited to set up an administrator account. Open this link within 48 hours: ${link.toString()}`);return{sent:Boolean(sent)};
+ }
+ @Post('public/admin-invitations/preview') async preview(@Body() body:unknown){const parsed=z.object({token}).strict().safeParse(body);if(!parsed.success)throw new HttpException('Invitation is invalid or expired.',400);const row=(await this.db.pool.query('SELECT name,email,phone,roles FROM admin_invitations WHERE token_hash=$1 AND accepted_at IS NULL AND expires_at>now()',[tokenHash(parsed.data.token)])).rows[0];if(!row)throw new HttpException('Invitation is invalid or expired.',400);return row;}
+ @Post('public/admin-invitations/accept') async accept(@Body() body:unknown){const parsed=z.object({token,password:z.string().min(16).max(128)}).strict().safeParse(body);if(!parsed.success)throw new HttpException('Invalid invitation or password.',400);const client=await this.db.pool.connect();try{await client.query('BEGIN');const row=(await client.query('SELECT * FROM admin_invitations WHERE token_hash=$1 AND accepted_at IS NULL AND expires_at>now() FOR UPDATE',[tokenHash(parsed.data.token)])).rows[0];if(!row)throw new HttpException('Invitation is invalid or expired.',400);const id=randomUUID();await client.query('INSERT INTO administrators(id,name,email,phone,role,roles,password_hash) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,row.name,row.email,row.phone,row.roles[0],row.roles,await hashPassword(parsed.data.password)]);await client.query('UPDATE admin_invitations SET accepted_at=now() WHERE id=$1',[row.id]);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),id,'administrator_invitation_accepted']);await client.query('COMMIT');return{ok:true};}catch(error:any){await client.query('ROLLBACK');if(error.code==='23505')throw new HttpException('Account already exists.',409);throw error;}finally{client.release();}}
+}
