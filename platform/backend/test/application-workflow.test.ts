@@ -13,6 +13,13 @@ test('review decisions require verified payment and review to have started',asyn
  application={...application,paid_at:'2026-12-20'};
  await assert.rejects(controller.update(req,appId,{status:'approved'}),(e:any)=>e.getStatus()===409);
 });
+test('an administrator can issue a payment link only while no bank payment awaits approval',async()=>{
+ let pending=false;const statements:string[]=[];
+ const client={release(){},query:async(sql:string)=>{statements.push(sql);if(sql.startsWith('SELECT id,status,paid_at'))return{rows:[{id:appId,status:'pending_payment',paid_at:null}]};if(sql.includes('FROM application_office_receipts'))return{rowCount:pending?1:0,rows:[]};return{rowCount:1,rows:[]}}};
+ const controller=new MembershipController({pool:{connect:async()=>client}} as never,{actor:async()=>({roles:['membership_admin'],name:'Admin'})} as never);
+ const result=await controller.paymentLink(req,appId);assert.match(result.paymentUrl,/^\/membership\/pay\?token=[a-f0-9]{64}$/);assert.ok(statements.some(sql=>sql.includes('payment_token_hash')));
+ pending=true;await assert.rejects(controller.paymentLink(req,appId),(error:any)=>error.getStatus()===409);
+});
 test('bank receipt entry never marks an application paid and manual verification is unavailable',async()=>{
  process.env.FRONTEND_ORIGIN='https://example.test';const calls:{sql:string;args:any[]}[]=[];let roles=['membership_admin'];
  const application={id:appId,status:'pending_payment',paid_at:null,amount:540000,shares:2,reference:'A261220A1',applicant_name:'Example',email:'example@example.test',applicant_type:'individual'};

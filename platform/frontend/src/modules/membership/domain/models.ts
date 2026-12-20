@@ -15,6 +15,7 @@ export type MembershipApplicationSummary = {
   submittedAt: string;
   reviewedAt: string | null;
   paidAt?: string | null;
+  bankPending?: boolean;
 };
 
 export type ReviewNote = { id: string; body: string; authorName: string; createdAt: string };
