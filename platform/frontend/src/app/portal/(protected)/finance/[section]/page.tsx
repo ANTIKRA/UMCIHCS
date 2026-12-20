@@ -1,6 +1,6 @@
-import { IncomeAnalytics } from "@/presentation/components/portal/income-analytics";
-import type { OverviewData } from "@/presentation/components/portal/financial-overview";
-import { BankApprovalQueue } from "@/presentation/components/portal/bank-approval-queue";
+import { IncomeTabs } from "@/presentation/components/portal/income-tabs";
+import { BankVerification, type BankReceipt } from "@/presentation/components/portal/bank-verification";
+import { IncomeSummary } from "@/presentation/components/portal/income-analytics";
 import { BankCredits } from "@/presentation/components/portal/bank-credits";
 import { FinancialReports } from "@/presentation/components/portal/financial-reports";
 import { notFound, redirect } from "next/navigation";
@@ -12,15 +12,15 @@ import { Expenditure } from "@/presentation/components/portal/expenditure";
 import { GeneralLedger } from "@/presentation/components/portal/general-ledger";
 import { IncomeRecords } from "@/presentation/components/portal/income-records";
 
-export default async function FinanceSectionPage({ params }: { params: Promise<{ section: string }> }) {
+export default async function FinanceSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ tab?: string }> }) {
   if (!await authorizedPortalActor("finance:manage")) redirect("/portal/dashboard");
   const { section } = await params;
   const selected = financeSections.find(item => item.slug === section && item.slug);
   if (!selected) notFound();
   if (section === "income") {
-    const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kampala",year:"numeric",month:"2-digit"}).formatToParts(new Date()),year=Number(parts.find(p=>p.type==="year")?.value),month=Number(parts.find(p=>p.type==="month")?.value),from=`${year}-${String(month).padStart(2,"0")}-01`,to=new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
-    const [payments,income,accounts,bankQueue,summary,overview]=await Promise.all([financePayments(),backendGet<{sources:string[];items:{id:string;source:string;payer:string;description:string;amount:number;receivedOn:string;accountName:string;reversedAt:string|null}[]}>("/api/portal/finance/income"),backendGet<{items:{id:string;name:string;code:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{items:{id:string;applicationId:string;applicationReference:string;applicantName:string;reference:string;amount:number;method:string;receivedOn:string}[]}>("/api/portal/application-office-receipts"),backendGet<{total:number;month:number;quarter:number;year:number}>("/api/portal/finance/income-summary"),backendGet<OverviewData>(`/api/portal/finance-overview?from=${from}&to=${to}`)]);
-    return <IncomeRecords items={income.items} sources={income.sources} accounts={accounts.items} payments={payments} analytics={<IncomeAnalytics summary={summary} initial={overview}/>} queue={<details className="income-bank-queue"><summary>Bank payments waiting for approval ({bankQueue.items.length})</summary><BankApprovalQueue items={bankQueue.items}/></details>}/>;
+    const [payments,income,accounts,summary,history,search]=await Promise.all([financePayments(),backendGet<{sources:string[];items:{id:string;source:string;payer:string;description:string;amount:number;receivedOn:string;accountName:string;reversedAt:string|null}[]}>("/api/portal/finance/income"),backendGet<{items:{id:string;name:string;code:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{total:number;month:number;quarter:number;year:number}>("/api/portal/finance/income-summary"),backendGet<{items:BankReceipt[]}>("/api/portal/application-office-receipts/history"),searchParams]);
+    const pending=history.items.filter(item=>item.status==="pending");
+    return <IncomeTabs initialTab={search.tab==="bank-verification"?"bank-verification":"register"} pendingCount={pending.length} register={<IncomeRecords items={income.items} sources={income.sources} accounts={accounts.items} payments={payments} summary={<IncomeSummary summary={summary}/>}/>} bankVerification={<BankVerification pending={pending} history={history.items}/>}/>;
   }
   if (section === "expenditure") {
     const {items}=await backendGet<{items:{id:string;description:string;category:string;payee:string;amount:number;incurredOn:string}[]}>("/api/portal/finance/expenditure");
