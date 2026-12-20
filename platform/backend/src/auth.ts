@@ -27,7 +27,7 @@ export class AuthService {
    if(user.mfa_secret && !code){await client.query('COMMIT');return {emailOtpRequired:true as const,mfaRequired:true as const};}
    if(user.mfa_secret && !await verifyFactor(client,user,code)){await client.query('UPDATE admin_email_challenges SET attempts=attempts+1 WHERE administrator_id=$1',[user.id]);await client.query('COMMIT');throw new HttpException('Invalid authenticator or recovery code.',401);}
    await client.query('DELETE FROM admin_email_challenges WHERE administrator_id=$1',[user.id]);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),user.id,'email_otp_verified']);
-   const token=randomBytes(32).toString('hex');const maxAge=(rememberMe?7*24:8)*60*60*1000;await client.query('INSERT INTO sessions(token_hash,administrator_id,expires_at) VALUES ($1,$2,$3)',[tokenHash(token),user.id,new Date(Date.now()+maxAge)]);await client.query('COMMIT');return {emailOtpRequired:false as const,mfaRequired:false as const,token,maxAge,actor:{id:user.id,name:user.name,email:user.email,role:user.role,roles:user.roles}};
+   const token=randomBytes(32).toString('hex');const maxAge=(rememberMe?7*24:8)*60*60*1000;await client.query('INSERT INTO sessions(token_hash,administrator_id,expires_at) VALUES ($1,$2,$3)',[tokenHash(token),user.id,new Date(Date.now()+maxAge)]);await client.query('UPDATE administrators SET last_login_at=now() WHERE id=$1',[user.id]);await client.query('COMMIT');return {emailOtpRequired:false as const,mfaRequired:false as const,token,maxAge,actor:{id:user.id,name:user.name,email:user.email,role:user.role,roles:user.roles}};
   } catch(error){await client.query('ROLLBACK');throw error;} finally{client.release();}
  }
 }

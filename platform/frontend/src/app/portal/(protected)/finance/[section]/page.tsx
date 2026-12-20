@@ -1,3 +1,5 @@
+import { IncomeAnalytics } from "@/presentation/components/portal/income-analytics";
+import type { OverviewData } from "@/presentation/components/portal/financial-overview";
 import { BankApprovalQueue } from "@/presentation/components/portal/bank-approval-queue";
 import { BankCredits } from "@/presentation/components/portal/bank-credits";
 import { FinancialReports } from "@/presentation/components/portal/financial-reports";
@@ -5,7 +7,6 @@ import { notFound, redirect } from "next/navigation";
 import { authorizedPortalActor } from "@/modules/identity/application/session";
 import { financeSections } from "@/modules/finance/sections";
 import { financePayments } from "@/modules/finance/payments";
-import { FinancePayments } from "@/presentation/components/portal/finance-payments";
 import { backendGet } from "@/modules/shared/infrastructure/backend-client";
 import { Expenditure } from "@/presentation/components/portal/expenditure";
 import { GeneralLedger } from "@/presentation/components/portal/general-ledger";
@@ -17,10 +18,9 @@ export default async function FinanceSectionPage({ params }: { params: Promise<{
   const selected = financeSections.find(item => item.slug === section && item.slug);
   if (!selected) notFound();
   if (section === "income") {
-    const [payments,trend,income,accounts,bankQueue] = await Promise.all([financePayments(),backendGet<{items:{month:string;amount:string}[]}>("/api/portal/finance/income-trend"),backendGet<{sources:string[];items:{id:string;source:string;payer:string;description:string;amount:number;receivedOn:string;accountName:string;reversedAt:string|null}[]}>("/api/portal/finance/income"),backendGet<{items:{id:string;name:string;code:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{items:{id:string;applicationId:string;applicationReference:string;applicantName:string;reference:string;amount:number;method:string;receivedOn:string}[]}>("/api/portal/application-office-receipts")]);
-    const items=payments.filter(item => item.status === "paid");
-    const maximum=Math.max(1,...trend.items.map(item=>Math.abs(Number(item.amount))));
-    return <div><header className="portal-page-head"><div><h1>Income Register</h1><span>Income posted to the general ledger and verified payments.</span></div></header><BankApprovalQueue items={bankQueue.items}/><section className="portal-panel finance-trend"><h2>Income trend</h2><p>Net income-account postings for the last six months (UGX). New verified payments and expenses post automatically; earlier transactions are not included automatically.</p><div className="finance-trend-bars" role="list" aria-label="Monthly income-account postings">{trend.items.map(item=>{const value=Number(item.amount);return <div key={item.month} role="listitem" aria-label={`${item.month}: ${value.toLocaleString('en-UG')} UGX`}><span>{value.toLocaleString('en-UG')}</span><div className="finance-trend-track"><div className={value<0?'negative':''} style={{height:`${Math.max(value===0?0:3,Math.abs(value)/maximum*100)}%`}}/></div><small>{new Date(`${item.month}-01T00:00:00Z`).toLocaleDateString('en-UG',{month:'short',year:'2-digit',timeZone:'UTC'})}</small></div>})}</div><small>Negative amounts are shown in red. Based on posted journals.</small></section><IncomeRecords items={income.items} sources={income.sources} accounts={accounts.items}/><h2>Verified payment attempts</h2><p>Latest 2,000 attempts. Share capital is not income.</p><FinancePayments items={items}/></div>;
+    const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Kampala",year:"numeric",month:"2-digit"}).formatToParts(new Date()),year=Number(parts.find(p=>p.type==="year")?.value),month=Number(parts.find(p=>p.type==="month")?.value),from=`${year}-${String(month).padStart(2,"0")}-01`,to=new Date(Date.UTC(year,month,0)).toISOString().slice(0,10);
+    const [payments,income,accounts,bankQueue,summary,overview]=await Promise.all([financePayments(),backendGet<{sources:string[];items:{id:string;source:string;payer:string;description:string;amount:number;receivedOn:string;accountName:string;reversedAt:string|null}[]}>("/api/portal/finance/income"),backendGet<{items:{id:string;name:string;code:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{items:{id:string;applicationId:string;applicationReference:string;applicantName:string;reference:string;amount:number;method:string;receivedOn:string}[]}>("/api/portal/application-office-receipts"),backendGet<{total:number;month:number;quarter:number;year:number}>("/api/portal/finance/income-summary"),backendGet<OverviewData>(`/api/portal/finance-overview?from=${from}&to=${to}`)]);
+    return <IncomeRecords items={income.items} sources={income.sources} accounts={accounts.items} payments={payments} analytics={<IncomeAnalytics summary={summary} initial={overview}/>} queue={<details className="income-bank-queue"><summary>Bank payments waiting for approval ({bankQueue.items.length})</summary><BankApprovalQueue items={bankQueue.items}/></details>}/>;
   }
   if (section === "expenditure") {
     const {items}=await backendGet<{items:{id:string;description:string;category:string;payee:string;amount:number;incurredOn:string}[]}>("/api/portal/finance/expenditure");

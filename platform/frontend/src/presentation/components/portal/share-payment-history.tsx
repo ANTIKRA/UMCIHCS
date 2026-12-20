@@ -1,0 +1,18 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { PaymentAutoRefresh } from "./payment-status";
+import styles from "./share-payment-history.module.css";
+
+export type SharePayment={id:string;quantity:number;amount:number;status:string;createdAt:string;paidAt:string|null;paymentId:string|null;paymentStatus:string|null};
+export function SharePaymentHistory({items,paymentEnabled,canManage}:{items:SharePayment[];paymentEnabled:boolean;canManage:boolean}){
+ const router=useRouter(),[busy,setBusy]=useState(""),[message,setMessage]=useState(""),[expanded,setExpanded]=useState(false);
+ const visible=expanded?items:items.slice(0,3),pending=items.some(item=>item.status==="pending");
+ async function action(item:SharePayment,operation:"checkout"|"refresh"|"cancel"){
+  if(operation==="cancel"&&!window.confirm("Cancel this pending share purchase?"))return;
+  setBusy(item.id);setMessage("");
+  try{const url=operation==="refresh"?`/api/portal/payments/${item.paymentId}/refresh`:`/api/portal/share-orders/${item.id}/${operation}`;const response=await fetch(url,{method:"POST"});const result=await response.json();if(!response.ok)throw new Error(result.error??"Could not update the payment.");if(operation==="checkout"){if(typeof result.link!=="string")throw new Error("Checkout is unavailable.");window.location.assign(result.link);return}setMessage(operation==="cancel"?"Pending purchase cancelled.":result.status==="paid"?"Payment verified. Shareholding has been updated.":result.status==="failed"?"Payment failed. It can be retried.":"Payment is still awaiting confirmation.");router.refresh()}catch(error){setMessage(error instanceof Error?error.message:"Could not update the payment.")}finally{setBusy("")}
+ }
+ return <div className={styles.history}>{pending&&<PaymentAutoRefresh/>}<div className={styles.title}><h3>Additional share payments</h3><Link href="/portal/shares">Share register</Link></div>{message&&<p className={styles.message} role="status">{message}</p>}{!items.length?<p className={styles.empty}>No additional share purchases yet.</p>:<div>{visible.map(item=>{const isPending=item.status==="pending",failed=isPending&&item.paymentStatus==="failed",status=item.status==="paid"?"Paid":item.status==="cancelled"?"Cancelled":failed?"Payment failed":item.paymentStatus==="creating"?"Preparing payment":"Awaiting payment";return <article className={styles.item} key={item.id}><div className={styles.itemTop}><strong>{item.quantity.toLocaleString("en-UG")} {item.quantity===1?"share":"shares"}</strong><span className={`${styles.badge} ${item.status==="paid"?styles.paid:failed||item.status==="cancelled"?styles.failed:styles.pending}`}>{status}</span></div><div className={styles.meta}><span>UGX {Number(item.amount).toLocaleString("en-UG")}</span><span>{new Date(item.paidAt??item.createdAt).toLocaleDateString("en-UG",{dateStyle:"medium",timeZone:"Africa/Kampala"})}</span></div>{isPending&&<div className={styles.actions}>{paymentEnabled&&<button disabled={!!busy} type="button" onClick={()=>void action(item,"checkout")}>{busy===item.id?"Please wait…":failed?"Retry payment":"Resume payment"}</button>}{canManage&&item.paymentId&&<button disabled={!!busy} type="button" onClick={()=>void action(item,"refresh")}>Check status</button>}{canManage&&<button disabled={!!busy} type="button" onClick={()=>void action(item,"cancel")}>Cancel</button>}</div>}</article>})}</div>}{items.length>3&&<button type="button" className={styles.more} onClick={()=>setExpanded(!expanded)}>{expanded?"Show less":`Show all ${items.length} purchases`}</button>}</div>;
+}
