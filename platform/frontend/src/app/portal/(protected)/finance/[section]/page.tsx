@@ -15,7 +15,7 @@ import { IncomeRecords } from "@/presentation/components/portal/income-records";
 export default async function FinanceSectionPage({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ tab?: string }> }) {
   if (!await authorizedPortalActor("finance:manage")) redirect("/portal/dashboard");
   const { section } = await params;
-  const selected = financeSections.find(item => item.slug === section && item.slug);
+  const selected = financeSections.find(item => item.slug === section && item.slug) ?? (section === "general-ledger" ? {slug:section,label:"General Ledger"} : section === "banking-reconciliation" ? {slug:section,label:"Banking & Reconciliation"} : undefined);
   if (!selected) notFound();
   if (section === "income") {
     const [payments,income,accounts,summary,history,search]=await Promise.all([financePayments(),backendGet<{sources:string[];items:{id:string;source:string;payer:string;description:string;amount:number;receivedOn:string;accountName:string;reversedAt:string|null}[]}>("/api/portal/finance/income"),backendGet<{items:{id:string;name:string;code:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{total:number;month:number;quarter:number;year:number}>("/api/portal/finance/income-summary"),backendGet<{items:BankReceipt[]}>("/api/portal/application-office-receipts/history"),searchParams]);
@@ -23,8 +23,8 @@ export default async function FinanceSectionPage({ params, searchParams }: { par
     return <IncomeTabs initialTab={search.tab==="bank-verification"?"bank-verification":"register"} pendingCount={pending.length} register={<IncomeRecords items={income.items} sources={income.sources} accounts={accounts.items} payments={payments} summary={<IncomeSummary summary={summary}/>}/>} bankVerification={<BankVerification pending={pending} history={history.items}/>}/>;
   }
   if (section === "expenditure") {
-    const {items}=await backendGet<{items:{id:string;description:string;category:string;payee:string;amount:number;incurredOn:string}[]}>("/api/portal/finance/expenditure");
-    return <div><header className="portal-page-head"><div><h1>Expenditure</h1><span>Record expenses incurred by the cooperative.</span></div></header><Expenditure items={items}/></div>;
+    const [expenses,accounts]=await Promise.all([backendGet<{items:import("@/presentation/components/portal/expenditure").Expense[]}>("/api/portal/finance/expenditure"),backendGet<{items:{id:string;name:string;code:string;accountType:string}[]}>("/api/portal/finance/accounts")]);
+    return <Expenditure items={expenses.items} accounts={accounts.items.filter(a=>a.accountType==="asset")}/>;
   }
   if (section === "general-ledger") {
     const [accounts,entries]=await Promise.all([backendGet<{items:{id:string;code:string;name:string;accountType:string;isCash:boolean}[]}>("/api/portal/finance/accounts"),backendGet<{items:{id:string;entryDate:string;description:string;lines:{id:string;accountId:string;code:string;name:string;debit:number;credit:number;activity:string|null}[]}[]}>("/api/portal/finance/ledger")]);

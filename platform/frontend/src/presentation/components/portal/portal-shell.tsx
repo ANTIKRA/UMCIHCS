@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import type { PortalActor } from "@/modules/identity/application/permissions";
 import { hasPermission, roleLabel } from "@/modules/identity/application/permissions";
 import { authClient } from "@/modules/identity/infrastructure/auth-client";
@@ -15,7 +15,7 @@ const links = [
   { href: "/portal/membership/members", label: "Membership", icon: "people" },
   { href: "/portal/membership/register", label: "Register member", icon: "plus" },
   { href: "/portal/resources", label: "Website Management", icon: "file" },
-  { href: "/portal/enquiries", label: "Enquiries", icon: "file" },
+  { href: "/portal/enquiries", label: "Inquiries", icon: "file" },
   { href: "/portal/settings", label: "Settings", icon: "settings" },
   { href: "/portal/administrators", label: "User Management", icon: "people" },
   { href: "/portal/security", label: "Account security", icon: "settings" },
@@ -42,10 +42,13 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [search,setSearch]=useState("");
+  const [inquiryCount,setInquiryCount]=useState<number|null>(null);
+  const canSeeInquiries=hasPermission(actor,"members:create");
+  useEffect(()=>{if(!canSeeInquiries)return;let active=true;async function refresh(){try{const response=await fetch('/api/portal/enquiries/count',{cache:'no-store'});if(response.ok){const data=await response.json();if(active)setInquiryCount(data.count)}}catch{ /* Keep the previous count until the next refresh. */ }}void refresh();const timer=setInterval(refresh,30000);return ()=>{active=false;clearInterval(timer)}},[canSeeInquiries,path]);
   const newApplication=path.endsWith("/membership/applications/new");
   const applicationDetail=path.includes("/membership/applications/")&&!newApplication;
-  const pageTitle=path==="/portal/dashboard"?"Dashboard":newApplication?"New Application":applicationDetail?"Application Details":path.includes("/shares")?"Share Management":path.includes("/finance")?"Finance":path.includes("/website-content")?"Page Content":path.includes("/correspondence")?"Correspondence":path.includes("/membership/members")?"Membership":path.includes("/membership/register")?"Register Member":path.includes("/security")?"Account security":path.includes("/settings")?"Settings":path.includes("/resources")?"Resources":path.includes("/enquiries")?"Enquiries":path.includes("/administrators")?"Administrators":"Membership Applications";
-  const pageSubtitle=path==="/portal/dashboard"?"A concise view of membership activity.":applicationDetail?"Membership Applications  /  Application Details":path.includes("/membership/members")?"View and manage the cooperative membership register":path.includes("/membership/register")?"Create a direct membership record":path.includes("/settings")?"Portal configuration and account security.":path.includes("/resources")?"Manage website documents.":path.includes("/enquiries")?"Review website enquiries.":path.includes("/administrators")?"Manage administrator access.":"Review, process and manage membership applications for UMCIHCS.";
+  const pageTitle=path==="/portal/dashboard"?"Dashboard":newApplication?"New Application":applicationDetail?"Application Details":path.includes("/shares")?"Share Management":path.includes("/finance")?"Finance":path.includes("/website-content")?"Page Content":path.includes("/correspondence")?"Correspondence":path.includes("/membership/members")?"Membership":path.includes("/membership/register")?"Register Member":path.includes("/security")?"Account security":path.includes("/settings")?"Settings":path.includes("/resources")?"Resources":path.includes("/enquiries")?"Inquiries":path.includes("/administrators")?"Administrators":"Membership Applications";
+  const pageSubtitle=path==="/portal/dashboard"?"A concise view of membership activity.":applicationDetail?"Membership Applications  /  Application Details":path.includes("/membership/members")?"View and manage the cooperative membership register":path.includes("/membership/register")?"Create a direct membership record":path.includes("/settings")?"Portal configuration and account security.":path.includes("/resources")?"Manage website documents.":path.includes("/enquiries")?"Review website inquiries.":path.includes("/administrators")?"Manage administrator access.":"Review, process and manage membership applications for UMCIHCS.";
   async function signOut() { try { await authClient.signOut(); router.replace("/portal/login"); router.refresh(); } catch { window.alert("Sign out failed. Please try again."); } }
   function globalSearch(event:FormEvent){event.preventDefault();const value=search.trim();router.push(`/portal/membership/applications${value?`?q=${encodeURIComponent(value)}`:""}`);}
   function navLink(href:string,label:string,icon:string){return <Link href={href} onClick={()=>setOpen(false)} aria-current={path.startsWith(href)?"page":undefined}><PortalIcon name={icon}/><span>{label}</span></Link>;}
@@ -60,10 +63,8 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
         {hasPermission(actor,"shares:view")&&navLink('/portal/shares','Share Management','layers')}
         {hasPermission(actor,"finance:manage")&&<details className="portal-finance-nav" open={path.startsWith("/portal/finance")||undefined}><summary><PortalIcon name="wallet"/><span>Finance</span></summary><div>{financeSections.map(section=>{const href=`/portal/finance${section.slug?`/${section.slug}`:""}`;return <Link key={section.label} href={href} onClick={()=>setOpen(false)} aria-current={path===href?"page":undefined}>{section.label}</Link>})}</div></details>}
         {(hasPermission(actor,"resources:manage")||hasPermission(actor,"members:create"))&&<p className="portal-nav-label">Communications</p>}
-        {hasPermission(actor,"members:create")&&navLink(links[5].href,links[5].label,'mail')}
-        {hasPermission(actor,"members:create")&&navLink('/portal/correspondence','Correspondence','mail')}
-        {hasPermission(actor,"resources:manage")&&navLink('/portal/website-content','Page content','globe')}
-        {hasPermission(actor,"resources:manage")&&navLink(links[4].href,links[4].label,'globe')}
+        {canSeeInquiries&&<Link href="/portal/enquiries" onClick={()=>setOpen(false)} aria-current={path.startsWith('/portal/enquiries')?'page':undefined}><PortalIcon name="mail"/><span>Inquiries{inquiryCount!==null?` (${inquiryCount})`:''}</span></Link>}
+        {hasPermission(actor,"resources:manage")&&<details className="portal-finance-nav" open={path.startsWith('/portal/resources')||path.startsWith('/portal/news-events')||undefined}><summary><PortalIcon name="globe"/><span>Web Management</span></summary><div><Link href="/portal/resources" onClick={()=>setOpen(false)} aria-current={path==='/portal/resources'?'page':undefined}>Resources</Link><Link href="/portal/news-events" onClick={()=>setOpen(false)} aria-current={path==='/portal/news-events'?'page':undefined}>News &amp; Events</Link></div></details>}
         <p className="portal-nav-label">Administration</p>
         {hasPermission(actor,"users:manage")&&navLink(links[7].href,links[7].label,'shield')}
         {hasPermission(actor,"settings:view")&&navLink(links[6].href,links[6].label,'settings')}

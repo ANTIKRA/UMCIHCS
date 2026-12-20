@@ -1,12 +1,22 @@
-import { Body, Controller, Get, HttpException, Inject, Param, Post, Put, Req } from '@nestjs/common';
-import type { Request } from 'express';
+import { Body, CanActivate, Controller, ExecutionContext, Get, HttpException, Inject, Injectable, Param, Post, Put, Query, Req, Res, UploadedFile, UseGuards, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import type { Request, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { AuthService, cookie } from './auth.js';
 import { Database } from './database.js';
-import { postExpense, postIncome } from './ledger-posting.js';
+import { postPaidExpense, postIncome } from './ledger-posting.js';
+import { sendEmail } from './mail.js';
 
 const incomeSources=['Grants','Donations','Sponsorships','Training and Capacity Building Fees','Consultancy and Advisory Fees','Research and Project Income','Licensing Support Service Fees','Conference and Event Fees','Partnership Contributions','Commission Income','Sales of Goods and Merchandise','Rental Income','Interest Income','Investment Income','Other Income'] as const;
+
+@Injectable()
+export class FinanceUploadGuard implements CanActivate {
+ constructor(@Inject(AuthService) private readonly auth:AuthService) {}
+ async canActivate(context:ExecutionContext){const req=context.switchToHttp().getRequest<Request>();const actor=await this.auth.actor(req.cookies?.[cookie]);if(!actor)throw new HttpException('Authentication required.',401);if(!actor.roles.some((r:string)=>['super_admin','financial_admin'].includes(r)))throw new HttpException('Access denied.',403);return true;}
+}
+type ExpenseUpload={buffer:Buffer;size:number;mimetype:string;originalname:string};
+function validExpenseFile(f:ExpenseUpload){return f.mimetype==='application/pdf'&&f.buffer.subarray(0,5).toString()==='%PDF-'||f.mimetype==='image/jpeg'&&f.buffer.subarray(0,3).equals(Buffer.from('ffd8ff','hex'))||f.mimetype==='image/png'&&f.buffer.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'));}
 
 @Controller('api/portal/finance')
 export class FinanceController {
@@ -19,24 +29,23 @@ export class FinanceController {
  }
  @Get('expenditure') async list(@Req() req:Request) {
   await this.actor(req);
-  const result=await this.db.pool.query('SELECT id,description,category,payee,amount,incurred_on AS "incurredOn",created_at AS "createdAt" FROM finance_expenditures ORDER BY incurred_on DESC,created_at DESC LIMIT 2000');
+  const result=await this.db.pool.query(`SELECT e.id,e.description,e.category,e.payee,e.amount,e.incurred_on AS "incurredOn",e.created_at AS "createdAt",e.payment_method AS "paymentMethod",e.payment_reference AS "paymentReference",e.reversed_at AS "reversedAt",e.reversal_reason AS "reversalReason",a.name AS "accountName",u.name AS "recordedBy",COALESCE((SELECT json_agg(json_build_object('id',d.id,'filename',d.filename,'size',d.size,'createdAt',d.created_at) ORDER BY d.created_at) FROM finance_expenditure_documents d WHERE d.expenditure_id=e.id),'[]'::json) AS documents FROM finance_expenditures e LEFT JOIN finance_accounts a ON a.id=e.paying_account_id JOIN administrators u ON u.id=e.created_by WHERE e.paying_account_id IS NOT NULL ORDER BY e.incurred_on DESC,e.created_at DESC`);
   return {items:result.rows};
  }
  @Post('expenditure') async create(@Req() req:Request,@Body() body:unknown) {
   const actor=await this.actor(req);
-  const parsed=z.object({description:z.string().trim().min(1).max(200),category:z.string().trim().min(1).max(100),payee:z.string().trim().min(1).max(200),amount:z.number().int().positive().max(1000000000000),incurredOn:z.iso.date()}).strict().safeParse(body);
+  const parsed=z.object({description:z.string().trim().min(1).max(200),category:z.string().trim().min(1).max(100),payee:z.string().trim().min(1).max(200),amount:z.number().int().positive().max(1000000000000),incurredOn:z.iso.date(),paymentMethod:z.enum(['Bank transfer','Mobile money','Card payment','Other']),payingAccountId:z.uuid(),paymentReference:z.string().trim().max(160).optional().default('')}).strict().safeParse(body);
   if(!parsed.success) throw new HttpException('Please enter valid expenditure details.',400);
-  const {description,category,payee,amount,incurredOn}=parsed.data, id=randomUUID();
-  const client=await this.db.pool.connect();
-  try {
-   await client.query('BEGIN');
-   await client.query('INSERT INTO finance_expenditures(id,description,category,payee,amount,incurred_on,created_by) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,description,category,payee,amount,incurredOn,actor.id]);
-   await postExpense(client,id,amount,incurredOn,actor.id);
-   await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'finance_expenditure_recorded']);
-   await client.query('COMMIT');
-   return {id};
-  } catch(error) { await client.query('ROLLBACK'); throw error; } finally { client.release(); }
+  const d=parsed.data,id=randomUUID(),client=await this.db.pool.connect();
+  try {await client.query('BEGIN');const account=await client.query("SELECT id FROM finance_accounts WHERE id=$1 AND account_type='asset'",[d.payingAccountId]);if(!account.rowCount)throw new HttpException('Select a valid paying account.',400);
+   await client.query('INSERT INTO finance_expenditures(id,description,category,payee,amount,incurred_on,created_by,payment_method,paying_account_id,payment_reference) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',[id,d.description,d.category,d.payee,d.amount,d.incurredOn,actor.id,d.paymentMethod,d.payingAccountId,d.paymentReference]);
+   await postPaidExpense(client,id,d.amount,d.incurredOn,actor.id,d.payingAccountId);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'finance_expenditure_recorded']);await client.query('COMMIT');return {id};
+  }catch(error){await client.query('ROLLBACK');throw error}finally{client.release()}
  }
+ @Post('expenditure/:id/reverse') async reverseExpenditure(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){const actor=await this.actor(req);const parsed=z.object({reason:z.string().trim().min(3).max(200)}).strict().safeParse(body);if(!parsed.success||!z.uuid().safeParse(id).success)throw new HttpException('Enter a valid reversal reason.',400);const client=await this.db.pool.connect();try{await client.query('BEGIN');const item=(await client.query('SELECT reversed_at FROM finance_expenditures WHERE id=$1 AND paying_account_id IS NOT NULL FOR UPDATE',[id])).rows[0];if(!item)throw new HttpException('Expenditure not found.',404);if(item.reversed_at)throw new HttpException('Expenditure was already reversed.',409);const journal=(await client.query("SELECT id FROM finance_journals WHERE source_type='expenditure' AND source_id=$1",[id])).rows[0];if(!journal)throw new HttpException('Original journal not found.',409);const lines=(await client.query('SELECT account_id,debit,credit FROM finance_journal_lines WHERE journal_id=$1',[journal.id])).rows;if(lines.length<2)throw new HttpException('Original journal is incomplete.',409);const reversal=randomUUID();await client.query("INSERT INTO finance_journals(id,entry_date,description,created_by,source_type,source_id) VALUES($1,(now() AT TIME ZONE 'Africa/Kampala')::date,$2,$3,'expenditure_reversal',$4)",[reversal,`Expenditure reversal: ${parsed.data.reason}`,actor.id,id]);for(const l of lines)await client.query('INSERT INTO finance_journal_lines(id,journal_id,account_id,debit,credit) VALUES($1,$2,$3,$4,$5)',[randomUUID(),reversal,l.account_id,l.credit,l.debit]);await client.query('UPDATE finance_expenditures SET reversed_at=now(),reversal_reason=$2 WHERE id=$1',[id,parsed.data.reason]);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'finance_expenditure_reversed']);await client.query('COMMIT');return{ok:true}}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}}
+ @Post('expenditure/:id/documents') @UseGuards(FinanceUploadGuard) @UseInterceptors(FileInterceptor('file',{limits:{fileSize:10485760,files:1,fields:0}})) async uploadExpenseDocument(@Req() req:Request,@Param('id') id:string,@UploadedFile() file:ExpenseUpload){const actor=await this.actor(req);if(!z.uuid().safeParse(id).success||!file||!validExpenseFile(file))throw new HttpException('Choose a valid PDF, JPG or PNG of up to 10 MB.',400);const client=await this.db.pool.connect();try{await client.query('BEGIN');const expense=await client.query('SELECT id FROM finance_expenditures WHERE id=$1 AND paying_account_id IS NOT NULL',[id]);if(!expense.rowCount)throw new HttpException('Expenditure not found.',404);const doc=randomUUID();await client.query('INSERT INTO finance_expenditure_documents(id,expenditure_id,filename,content_type,size,content) VALUES($1,$2,$3,$4,$5,$6)',[doc,id,file.originalname.replace(/[\/\\\x00-\x1f]/g,'_').slice(0,180),file.mimetype,file.size,file.buffer]);await client.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'finance_expenditure_document_uploaded']);await client.query('COMMIT');return{id:doc}}catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}}
+ @Get('expenditure/:id/documents/:documentId') async expenseDocument(@Req() req:Request,@Param('id') id:string,@Param('documentId') documentId:string,@Query('view') view:string,@Res() res:Response){await this.actor(req);if(!z.uuid().safeParse(id).success||!z.uuid().safeParse(documentId).success)throw new HttpException('Document not found.',404);const row=(await this.db.pool.query('SELECT content,content_type FROM finance_expenditure_documents WHERE id=$1 AND expenditure_id=$2',[documentId,id])).rows[0];if(!row)throw new HttpException('Document not found.',404);res.setHeader('Content-Type',row.content_type);res.setHeader('Content-Disposition',`${view==='1'?'inline':'attachment'}; filename="expense-document-${documentId}.${row.content_type==='application/pdf'?'pdf':row.content_type==='image/png'?'png':'jpg'}"`);res.setHeader('Cache-Control','private, no-store');res.setHeader('X-Content-Type-Options','nosniff');res.send(row.content)}
+ @Post('expenditure/:id/send-voucher') async sendExpenseVoucher(@Req() req:Request,@Param('id') id:string,@Body() body:unknown){const actor=await this.actor(req);const p=z.object({recipient:z.email().max(254)}).strict().safeParse(body);if(!p.success||!z.uuid().safeParse(id).success)throw new HttpException('Enter a valid email address.',400);const x=(await this.db.pool.query('SELECT e.*,a.name AS account_name FROM finance_expenditures e JOIN finance_accounts a ON a.id=e.paying_account_id WHERE e.id=$1',[id])).rows[0];if(!x)throw new HttpException('Expenditure not found.',404);const sent=await sendEmail(p.data.recipient,`UMCIHCS expenditure voucher ${id}`,`Expenditure voucher\nReference: ${id}\nPayee: ${x.payee}\nCategory: ${x.category}\nDescription: ${x.description}\nAmount: UGX ${Number(x.amount).toLocaleString('en-UG')}\nPayment date: ${new Date(x.incurred_on).toISOString().slice(0,10)}\nPayment method: ${x.payment_method}\nPaying account: ${x.account_name}\nPayment reference: ${x.payment_reference||'Not provided'}\nStatus: ${x.reversed_at?'Reversed':'Recorded'}`);if(!sent)throw new HttpException('The email could not be sent.',503);await this.db.pool.query('INSERT INTO audit_events(id,actor_id,action) VALUES($1,$2,$3)',[randomUUID(),actor.id,'finance_expenditure_voucher_sent']);return{ok:true}}
  @Get('accounts') async accounts(@Req() req:Request) {
   await this.actor(req);
   const result=await this.db.pool.query('SELECT a.id,a.code,a.name,a.account_type AS "accountType",EXISTS(SELECT 1 FROM finance_cash_accounts c WHERE c.account_id=a.id) AS "isCash" FROM finance_accounts a ORDER BY a.code');
