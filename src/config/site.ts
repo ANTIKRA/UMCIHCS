@@ -20,5 +20,6 @@ export const navigation = [
   { label: "Our work", href: "/focus-areas" },
   { label: "Membership", href: "/membership" },
   { label: "Resources", href: "/resources" },
+  { label: "News & Events", href: "/news-events" },
   { label: "Contact", href: "/contact" },
 ];
