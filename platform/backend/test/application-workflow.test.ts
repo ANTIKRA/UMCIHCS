@@ -13,19 +13,19 @@ test('review decisions require verified payment and review to have started',asyn
  application={...application,paid_at:'2026-12-20'};
  await assert.rejects(controller.update(req,appId,{status:'approved'}),(e:any)=>e.getStatus()===409);
 });
-test('office receipt is not verified by entry and Finance alone can verify',async()=>{
+test('bank receipt entry never marks an application paid and manual verification is unavailable',async()=>{
  process.env.FRONTEND_ORIGIN='https://example.test';const calls:{sql:string;args:any[]}[]=[];let roles=['membership_admin'];
  const application={id:appId,status:'pending_payment',paid_at:null,amount:540000,shares:2,reference:'A261220A1',applicant_name:'Example',email:'example@example.test',applicant_type:'individual'};
  const receipt={id:receiptId,application_id:appId,status:'pending',amount:540000,reference:'BANK-123',received_on:'2026-12-20',method:'bank_transfer'};
  const client={release(){},query:async(sql:string,args:any[]=[])=>{calls.push({sql,args});if(sql.startsWith('SELECT application_id FROM application_office_receipts'))return{rows:[receipt],rowCount:1};if(sql.startsWith('SELECT * FROM application_office_receipts'))return{rows:[receipt],rowCount:1};if(sql.startsWith('SELECT * FROM applications'))return{rows:[sql.includes('FOR UPDATE')?application:{...application,paid_at:'2026-12-20'}],rowCount:1};if(sql.includes('FROM payment_attempts'))return{rows:[],rowCount:0};if(sql.includes('SELECT id FROM finance_accounts'))return{rows:[{id:accountId}],rowCount:1};return{rows:[{id:'journal'}],rowCount:1}}};
  const controller=new OfficeReceiptsController({pool:{connect:async()=>client}} as never,{actor:async()=>({id:'admin',name:'Admin',roles})} as never);
+ await assert.rejects(controller.record(req,appId,{reference:'MOBILE-123',amount:540000,method:'mobile_money',receivedOn:'2026-12-20'}),(e:any)=>e.getStatus()===400);
  await controller.record(req,appId,{reference:'BANK-123',amount:540000,method:'bank_transfer',receivedOn:'2026-12-20'});
  assert.equal(calls.some(c=>c.sql.includes("SET status='pending',paid_at")),false);
- await assert.rejects(controller.verify(req,receiptId,{receivingAccountId:accountId}),(e:any)=>e.getStatus()===403);
- roles=['financial_admin'];await controller.verify(req,receiptId,{receivingAccountId:accountId});
- assert.ok(calls.some(c=>c.sql.includes("SET status='pending',paid_at")));
- assert.ok(calls.some(c=>c.sql.includes('INSERT INTO finance_journal_lines')));
- assert.ok(calls.some(c=>c.sql.includes('INSERT INTO notification_outbox')&&c.args[1]==='info@umcihcs.org'));
+ await assert.rejects(controller.verify(req),(e:any)=>e.getStatus()===403);
+ roles=['financial_admin'];await assert.rejects(controller.verify(req),(e:any)=>e.getStatus()===503);
+ assert.equal(calls.some(c=>c.sql.includes("SET status='pending',paid_at")),false);
+ assert.equal(calls.some(c=>c.sql.includes('INSERT INTO finance_journal_lines')),false);
 });
 test('information requests use an expiring one-time link and update the same application',async()=>{
  process.env.FRONTEND_ORIGIN='https://example.test';let used=false,link='',storedHash='',status='under_review';const calls:string[]=[];
