@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Arrow } from "@/presentation/components/ui/arrow";
 import Image from "next/image";
+import { BylawsViewer } from "@/presentation/components/bylaws-viewer";
 import styles from "./membership.module.css";
 
 export const metadata = { title: "Membership" };
@@ -41,5 +42,5 @@ export default function MembershipPage(){return <div className={styles.page}>
   <section className={`container ${styles.section}`} aria-labelledby="requirements"><h2 id="requirements">Application Requirements</h2><div className={styles.requirements}>{requirements.map((group,i)=><article key={group.title}><span className={styles.number}>0{i+1}</span><h3>{group.title}</h3><Checklist items={group.items}/></article>)}</div></section>
   <section className={styles.processBand} aria-labelledby="process"><div className={`container ${styles.section} ${styles.process}`}><h2 id="process">How to Apply</h2><ol className={styles.steps}><li><DocumentLink file={formFile}>Download the membership application form</DocumentLink></li><li>Complete and sign the application form.</li><li>Prepare the required supporting documents.</li><li>Submit your application online or hand deliver to Plot 19B, Nonyi Gardens, Kololo and make payment.</li><li>Await application review and membership confirmation.</li></ol></div></section>
   <section className={`container ${styles.section}`}><div className={styles.ready}><div><h2>Ready to Apply?</h2><p>Download and complete the application form before proceeding with your submission.</p></div><Actions/></div></section>
-  <section className={`container ${styles.information}`} aria-labelledby="information"><h2 id="information">Important Information</h2><ul>{notices.map(notice=><li key={notice}>{notice}</li>)}</ul><div className={styles.policies}><DocumentLink file="registered-by-laws.pdf">Registered By-laws</DocumentLink><Link href="/privacy">Privacy Policy</Link><Link href="/payment-refund-terms">Payment &amp; Refund Terms</Link></div></section>
+  <section className={`container ${styles.information}`} aria-labelledby="information"><h2 id="information">Important Information</h2><ul>{notices.map(notice=><li key={notice}>{notice}</li>)}</ul><div className={styles.policies}><BylawsViewer/><Link href="/privacy">Privacy Policy</Link><Link href="/payment-refund-terms">Payment &amp; Refund Terms</Link></div></section>
 </div>}
