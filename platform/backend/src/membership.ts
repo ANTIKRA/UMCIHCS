@@ -24,6 +24,7 @@ function summary(row:any){return{id:row.id,reference:row.reference,applicationMo
 export class MembershipController {
  constructor(@Inject(Database) private db:Database,@Inject(AuthService) private auth:AuthService){}
  async require(req:Request,roles:string[]){const actor=await this.auth.actor(req.cookies?.[cookie]);if(!actor)fail('Authentication required.',401);if(!actor.roles.some((role:string)=>roles.includes(role)))fail('Access denied.',403);return actor;}
+ @Get('portal/membership-application-availability') async applicationAvailability(@Req() req:Request){await this.require(req,['super_admin','membership_admin']);const r=await this.db.pool.query('SELECT application_intake_open AS "intakeOpen",admin_applications_enabled AS "adminEnabled" FROM system_settings WHERE id=1');if(!r.rows[0])fail('Application settings are unavailable.',503);return r.rows[0];}
  @Post('public/membership-applications') @HttpCode(201) @UseInterceptors(AnyFilesInterceptor({limits:{files:12,fileSize:2097152,fields:30,fieldSize:2048}}))
  async create(@Body() body:unknown,@UploadedFiles() files:UploadedFile[]){ return this.createApplication(body,files,'self'); }
  @Post('portal/membership-applications') @HttpCode(201) @UseInterceptors(AnyFilesInterceptor({limits:{files:12,fileSize:2097152,fields:30,fieldSize:2048}}))

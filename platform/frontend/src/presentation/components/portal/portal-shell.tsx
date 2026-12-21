@@ -18,7 +18,6 @@ const links = [
   { href: "/portal/enquiries", label: "Inquiries", icon: "file" },
   { href: "/portal/settings", label: "Settings", icon: "settings" },
   { href: "/portal/administrators", label: "User Management", icon: "people" },
-  { href: "/portal/security", label: "Account security", icon: "settings" },
 ] as const;
 
 function PortalIcon({ name }: { name: string }) {
@@ -45,6 +44,8 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   const [inquiryCount,setInquiryCount]=useState<number|null>(null);
   const canSeeInquiries=hasPermission(actor,"members:create");
   useEffect(()=>{if(!canSeeInquiries)return;let active=true;async function refresh(){try{const response=await fetch('/api/portal/enquiries/count',{cache:'no-store'});if(response.ok){const data=await response.json();if(active)setInquiryCount(data.count)}}catch{ /* Keep the previous count until the next refresh. */ }}void refresh();const timer=setInterval(refresh,30000);return ()=>{active=false;clearInterval(timer)}},[canSeeInquiries,path]);
+  const roles=(actor.roles?.length?actor.roles:[actor.role]).map(roleLabel);
+  const initials=actor.name.split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase();
   const newApplication=path.endsWith("/membership/applications/new");
   const applicationDetail=path.includes("/membership/applications/")&&!newApplication;
   const pageTitle=path==="/portal/dashboard"?"Dashboard":newApplication?"New Application":applicationDetail?"Application Details":path.includes("/shares")?"Share Management":path.includes("/finance")?"Finance":path.includes("/website-content")?"Page Content":path.includes("/correspondence")?"Correspondence":path.includes("/membership/members")?"Membership":path.includes("/membership/register")?"Register Member":path.includes("/security")?"Account security":path.includes("/settings")?"Settings":path.includes("/resources")?"Resources":path.includes("/enquiries")?"Inquiries":path.includes("/administrators")?"Administrators":"Membership Applications";
@@ -68,9 +69,8 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
         <p className="portal-nav-label">Administration</p>
         {hasPermission(actor,"users:manage")&&navLink(links[7].href,links[7].label,'shield')}
         {hasPermission(actor,"settings:view")&&navLink(links[6].href,links[6].label,'settings')}
-        {navLink(links[8].href,links[8].label,'shield')}
       </nav>
-      <div className="portal-sidebar-account"><div className="portal-account-monogram">{actor.name.split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase()}</div><div className="portal-account-details"><strong>{actor.name}</strong><small>{(actor.roles??[actor.role]).map(roleLabel).join(", ")}</small><Link href="/portal/security">My account</Link></div><button type="button" onClick={signOut}>Log out</button></div>
+      <div className="portal-sidebar-account"><div className="portal-account-monogram">{initials}</div><div className="portal-account-details"><strong>{actor.name}</strong>{roles.length===1?<small>{roles[0]}</small>:<details className="portal-account-roles"><summary>{roles.length} assigned roles</summary><ul>{roles.map(role=><li key={role}>{role}</li>)}</ul></details>}<div className="portal-account-actions"><Link href="/portal/security" onClick={()=>setOpen(false)}>My account</Link><button type="button" onClick={signOut}>Log out</button></div></div></div>
     </aside>
     <div className="portal-workspace">
       <header className="portal-topbar">
@@ -78,8 +78,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
         <div className="portal-top-title"><h1>{pageTitle}</h1><p>{pageSubtitle}</p></div>
         <div className="portal-topbar-spacer"/>
         {hasPermission(actor,"applications:view")&&<form className="portal-global-search" onSubmit={globalSearch}><span>⌕</span><input aria-label="Search applications" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search applications…"/></form>}
-        <div className="portal-user"><span>{actor.name.split(/\s+/).map(word=>word[0]).join("").slice(0,2).toUpperCase()}</span><div><strong>{actor.name}</strong><small>{(actor.roles??[actor.role]).map(roleLabel).join(", ")}</small></div></div>
-        <button className="portal-signout" type="button" onClick={signOut}>⌄<span className="sr-only">Sign out</span></button>
+        <details className="portal-account-menu"><summary aria-label={`Account menu for ${actor.name}`}><span className="portal-account-avatar">{initials}</span><span className="portal-account-menu-heading"><strong>{actor.name}</strong><small>{roles.length===1?roles[0]:`${roles.length} assigned roles`}</small></span><span aria-hidden="true">⌄</span></summary><div className="portal-account-menu-panel"><strong>{actor.name}</strong><span>Assigned roles</span><ul>{roles.map(role=><li key={role}>{role}</li>)}</ul><Link href="/portal/security">My account</Link><button type="button" onClick={signOut}>Log out</button></div></details>
       </header>
       <main className="portal-main" id="portal-main">{children}</main>
     </div>
