@@ -1,5 +1,5 @@
 export const documents = [
- ["signed_form","Completed and signed membership application form","application/pdf",true,false],
+ ["signed_form","Completed and signed membership application form (PDF)","application/pdf",true,false],
  ["identity","National ID / Passport","application/pdf,image/jpeg,image/png",true,false],
  ["portrait","Recent passport photograph","image/jpeg,image/png",true,false],
  ["witness_1","Witness 1 — National ID / Passport","application/pdf,image/jpeg,image/png",false,false],
