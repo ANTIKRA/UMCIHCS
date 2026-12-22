@@ -7,6 +7,7 @@ export type MembershipApplicationSummary = {
   reference: string;
   applicationMode?: "self" | "admin";
   applicantType: ApplicantType;
+  categoryName?: string;
   applicantName: string;
   email: string;
   phone: string;
@@ -43,11 +44,12 @@ export type Member = {
   applicationId?: string;
   memberNumber: string;
   memberType: ApplicantType;
+  categoryName?: string;
   displayName: string;
   email: string;
   phone: string;
   location: string;
-  status: "active" | "inactive";
+  status: "active" | "inactive" | "provisional";
   admittedAt: string;
   gender?: string;
   shares?: number;

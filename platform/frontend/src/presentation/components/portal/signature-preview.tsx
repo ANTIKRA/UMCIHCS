@@ -1,0 +1,2 @@
+type Point=[number,number];
+export function SignaturePreview({strokes}:{strokes:Point[][]}){return <svg viewBox="0 0 600 200" role="img" aria-label="Applicant’s drawn signature" style={{width:'100%',maxWidth:420,height:'auto',border:'1px solid #dce7dd',borderRadius:6,background:'#fff'}}>{strokes.map((stroke,i)=><polyline key={i} points={stroke.map(([x,y])=>`${x*600},${y*200}`).join(' ')} fill="none" stroke="#173b2a" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>)}</svg>}

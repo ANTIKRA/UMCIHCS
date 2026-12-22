@@ -5,7 +5,7 @@ import styles from "./verification.module.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Member verification | UMCIHCS", robots: { index: false, follow: false } };
 
-type Member = { name: string; memberNumber: string; category: string; status: string; memberSince: string };
+type Member = { name: string; memberNumber: string; category: string; categoryName?:string|null; status: string; memberSince: string };
 export default async function MemberVerification({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -16,7 +16,7 @@ export default async function MemberVerification({ params }: { params: Promise<{
   if (!response.ok) throw new Error("Member verification is unavailable.");
   const member: Member = await response.json();
   const active = member.status === "active";
-  const category = member.category === "individual" ? "Ordinary member" : "Business member";
+  const category = member.categoryName || (member.category === "individual" ? "Ordinary member" : "Business member");
   const memberSince = new Date(member.memberSince).toLocaleDateString("en-UG", { dateStyle: "long", timeZone: "Africa/Kampala" });
   const checked = new Date().toLocaleString("en-UG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kampala" });
 

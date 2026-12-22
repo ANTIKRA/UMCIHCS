@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { AuthService, cookie } from './auth.js';
 import { Database } from './database.js';
 import { tokenHash } from './password.js';
-const draft=z.object({id:z.uuid(),name:z.string().trim().max(180).default(''),category:z.enum(['ordinary','business','']).default(''),email:z.union([z.email().max(200),z.literal('')]).default(''),phone:z.union([z.string().regex(/^\+[1-9]\d{7,14}$/),z.literal('')]).default('')}).refine(value=>!!value.email||!!value.phone);
+const draft=z.object({id:z.uuid(),name:z.string().trim().max(180).default(''),category:z.union([z.string().regex(/^[a-z][a-z0-9_-]{1,39}$/),z.literal('')]).default(''),email:z.union([z.email().max(200),z.literal('')]).default(''),phone:z.union([z.string().regex(/^\+[1-9]\d{7,14}$/),z.literal('')]).default('')}).refine(value=>!!value.email||!!value.phone);
 @Controller('api')
 export class DraftController {
  constructor(@Inject(Database) private db:Database,@Inject(AuthService) private auth:AuthService){}

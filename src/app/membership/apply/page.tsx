@@ -1,7 +1,5 @@
 import Link from "next/link";
-import {existsSync} from "node:fs";
-import {join} from "node:path";
-import {MembershipApplicationForm} from "@/presentation/components/forms/membership-application-form";
+import {OnlineMembershipApplicationForm} from "@/presentation/components/forms/online-membership-application-form";
 import styles from "../application.module.css";
 export const metadata={title:"Membership Application"};
-export default function ApplyPage(){return <section className={`container ${styles.page}`}><Link href="/membership">← Back to Membership</Link><h1>Membership Application</h1><p>Provide your basic information and upload your completed membership application form and supporting documents.</p><p>Haven’t completed the application form? {existsSync(join(process.cwd(),"public/documents/membership-application-form.docx"))?<a href="/documents/membership-application-form.docx" download>Download application form</a>:<Link href="/membership#process">Application form not yet available</Link>}</p><MembershipApplicationForm/></section>}
+export default function ApplyPage(){return <section className={`container ${styles.page}`}><Link href="/membership">← Back to Membership</Link><h1>Membership Application</h1><p>Complete the application and provide the documents requested for your membership category.</p><OnlineMembershipApplicationForm/></section>}
