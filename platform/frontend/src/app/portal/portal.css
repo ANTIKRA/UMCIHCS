@@ -242,3 +242,10 @@ html:has(.portal-root),body:has(.portal-root){scrollbar-width:none}html:has(.por
 @media(max-width:1100px){.portal-root.portal-editorial{--shell-width:245px}.portal-editorial.is-compact{--shell-width:66px}.portal-editorial .portal-top-title p{display:none}.portal-editorial .portal-main{padding:20px}.portal-editorial .portal-account-menu-heading{display:none}}
 @media(max-width:780px){.portal-root.portal-editorial,.portal-editorial.is-compact{--shell-width:min(290px,88vw)}.portal-editorial .portal-sidebar{width:var(--shell-width);padding:10px 0 10px 8px;transform:translateX(-105%);visibility:hidden}.portal-editorial .portal-sidebar.is-open{transform:translateX(0);visibility:visible}.portal-editorial.is-compact .portal-navigation-panel{display:flex}.portal-editorial .portal-workspace{width:100%;margin:0;padding:0 8px 8px}.portal-editorial .portal-desktop-toggle{display:none}.portal-editorial .portal-menu{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fafafa;color:#252424;flex:none}.portal-editorial .portal-topbar{height:58px;padding:0 4px;gap:9px}.portal-editorial .portal-global-search{display:none}.portal-editorial .portal-top-title h1{font-size:16px}.portal-editorial .portal-main{border-radius:18px;padding:15px;min-height:calc(100vh - 66px)}.portal-editorial .portal-overlay{background:#221a194f}.portal-editorial .portal-sidebar-account{margin-top:auto}}
 @media(prefers-reduced-motion:reduce){.portal-editorial *{scroll-behavior:auto}}
+
+/* One navigation control per viewport; legacy menu rules otherwise leak onto desktop. */
+.portal-editorial .portal-topbar > .portal-menu {display:none}
+@media (max-width:780px){.portal-editorial .portal-topbar > .portal-menu{display:grid;place-items:center}.portal-editorial .portal-topbar > .portal-desktop-toggle{display:none}}
+.portal-editorial .portal-main:has([data-dashboard-compact]){padding:16px 18px;border-radius:18px}
+.portal-editorial .portal-topbar{height:58px}
+@media(max-width:780px){.portal-editorial .portal-main:has([data-dashboard-compact]){padding:10px}}
