@@ -22,6 +22,8 @@ const links = [
 
 function PortalIcon({ name }: { name: string }) {
   const paths: Record<string, React.ReactNode> = {
+    menu: <><path d="M4 6h16M4 12h16M4 18h16"/></>,
+    search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></>,
     grid: <><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></>,
     file: <><path d="M6 2h8l4 4v16H6z"/><path d="M14 2v5h5M9 12h6M9 16h6"/></>,
     people: <><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c.4-4 2.4-6 6-6s5.6 2 6 6M15 15c3 0 5 1.5 5.5 4.5"/></>,
@@ -53,31 +55,50 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   async function signOut() { try { await authClient.signOut(); router.replace("/portal/login"); router.refresh(); } catch { window.alert("Sign out failed. Please try again."); } }
   function globalSearch(event:FormEvent){event.preventDefault();const value=search.trim();router.push(`/portal/membership/applications${value?`?q=${encodeURIComponent(value)}`:""}`);}
   function navLink(href:string,label:string,icon:string){return <Link href={href} onClick={()=>setOpen(false)} aria-current={path.startsWith(href)?"page":undefined}><PortalIcon name={icon}/><span>{label}</span></Link>;}
-  return <div className="portal-root">
+  const [compact, setCompact] = useState(false);
+  const section = path.includes("/finance") || path.includes("/shares") ? "finance" : path.includes("/resources") || path.includes("/news-events") || path.includes("/enquiries") ? "communications" : path.includes("/settings") || path.includes("/administrators") || path.includes("/security") ? "administration" : "cooperative";
+  function jumpTo(id: string) {
+    setCompact(false);
+    requestAnimationFrame(() => document.getElementById(`portal-group-${id}`)?.scrollIntoView({block:"nearest"}));
+  }
+  return <div className={`portal-root portal-editorial${compact ? " is-compact" : ""}`}>
     <aside className={open ? "portal-sidebar is-open" : "portal-sidebar"}>
+      <div className="portal-icon-rail" aria-label="Navigation shortcuts">
+        <Link href="/portal/dashboard" className="portal-rail-brand" aria-label="Dashboard"><Image src="/images/umcihcs-badge.jpg" alt="" width={40} height={40}/></Link>
+        <div className="portal-rail-group">
+          <button type="button" title="Cooperative" aria-label="Cooperative navigation" className={section==="cooperative"?"is-selected":""} onClick={()=>jumpTo("cooperative")}><PortalIcon name="grid"/></button>
+          {(hasPermission(actor,"finance:manage")||hasPermission(actor,"shares:view"))&&<button type="button" title="Finance and shares" aria-label="Finance and shares navigation" className={section==="finance"?"is-selected":""} onClick={()=>jumpTo("finance")}><PortalIcon name="wallet"/></button>}
+          {(hasPermission(actor,"resources:manage")||canSeeInquiries)&&<button type="button" title="Communications" aria-label="Communications navigation" className={section==="communications"?"is-selected":""} onClick={()=>jumpTo("communications")}><PortalIcon name="globe"/></button>}
+          {(hasPermission(actor,"users:manage")||hasPermission(actor,"settings:view"))&&<button type="button" title="Administration" aria-label="Administration navigation" className={section==="administration"?"is-selected":""} onClick={()=>jumpTo("administration")}><PortalIcon name="settings"/></button>}
+        </div>
+        <Link className="portal-rail-account" href="/portal/security" title="My account" aria-label="My account"><PortalIcon name="people"/></Link>
+      </div>
+      <div className="portal-navigation-panel">
       <div className="portal-brand"><Image src="/images/umcihcs-badge.jpg" alt="" width={76} height={76}/><span><strong>UMCIHCS</strong><small>ADMINISTRATION</small></span></div>
       <nav aria-label="Portal navigation">
-        <p className="portal-nav-label">Cooperative</p>
+        <p className="portal-nav-label" id="portal-group-cooperative">Cooperative</p>
         {navLink(links[0].href,links[0].label,'grid')}
         {hasPermission(actor,"applications:view")&&navLink(links[1].href,links[1].label,'file')}
         {hasPermission(actor,"applications:view")&&navLink(links[2].href,links[2].label,'people')}
-        {hasPermission(actor,"shares:view")&&navLink('/portal/shares','Share Management','layers')}
+        <div id="portal-group-finance"/>{hasPermission(actor,"shares:view")&&navLink('/portal/shares','Share Management','layers')}
         {hasPermission(actor,"finance:manage")&&<details className="portal-finance-nav" open={path.startsWith("/portal/finance")||undefined}><summary><PortalIcon name="wallet"/><span>Finance</span></summary><div>{financeSections.map(section=>{const href=`/portal/finance${section.slug?`/${section.slug}`:""}`;return <Link key={section.label} href={href} onClick={()=>setOpen(false)} aria-current={path===href?"page":undefined}>{section.label}</Link>})}</div></details>}
-        {(hasPermission(actor,"resources:manage")||hasPermission(actor,"members:create"))&&<p className="portal-nav-label">Communications</p>}
-        {canSeeInquiries&&<Link href="/portal/enquiries" onClick={()=>setOpen(false)} aria-current={path.startsWith('/portal/enquiries')?'page':undefined}><PortalIcon name="mail"/><span>Inquiries{inquiryCount!==null?` (${inquiryCount})`:''}</span></Link>}
+        {(hasPermission(actor,"resources:manage")||hasPermission(actor,"members:create"))&&<p className="portal-nav-label" id="portal-group-communications">Communications</p>}
+        {canSeeInquiries&&<Link href="/portal/enquiries" onClick={()=>setOpen(false)} aria-current={path.startsWith('/portal/enquiries')?'page':undefined}><PortalIcon name="mail"/><span>Inquiries</span>{inquiryCount!==null&&inquiryCount>0&&<b className="portal-nav-count">{inquiryCount}</b>}</Link>}
         {hasPermission(actor,"resources:manage")&&<details className="portal-finance-nav" open={path.startsWith('/portal/resources')||path.startsWith('/portal/news-events')||undefined}><summary><PortalIcon name="globe"/><span>Web Management</span></summary><div><Link href="/portal/resources" onClick={()=>setOpen(false)} aria-current={path==='/portal/resources'?'page':undefined}>Resources</Link><Link href="/portal/news-events" onClick={()=>setOpen(false)} aria-current={path==='/portal/news-events'?'page':undefined}>News &amp; Events</Link></div></details>}
-        <p className="portal-nav-label">Administration</p>
+        <p className="portal-nav-label" id="portal-group-administration">Administration</p>
         {hasPermission(actor,"users:manage")&&navLink(links[7].href,links[7].label,'shield')}
         {hasPermission(actor,"settings:view")&&navLink(links[6].href,links[6].label,'settings')}
       </nav>
       <div className="portal-sidebar-account"><div className="portal-account-monogram">{initials}</div><div className="portal-account-details"><strong>{actor.name}</strong>{roles.length===1?<small>{roles[0]}</small>:<details className="portal-account-roles"><summary>{roles.length} assigned roles</summary><ul>{roles.map(role=><li key={role}>{role}</li>)}</ul></details>}<div className="portal-account-actions"><Link href="/portal/security" onClick={()=>setOpen(false)}>My account</Link><button type="button" onClick={signOut}>Log out</button></div></div></div>
+      </div>
     </aside>
     <div className="portal-workspace">
       <header className="portal-topbar">
         <button className="portal-menu" type="button" onClick={()=>setOpen(!open)} aria-label="Toggle navigation" aria-expanded={open}>☰</button>
+        <button className="portal-desktop-toggle" type="button" onClick={()=>setCompact(!compact)} aria-label={compact?"Expand sidebar":"Collapse sidebar"} aria-expanded={!compact}><PortalIcon name="menu"/></button>
         <div className="portal-top-title"><h1>{pageTitle}</h1><p>{pageSubtitle}</p></div>
         <div className="portal-topbar-spacer"/>
-        {hasPermission(actor,"applications:view")&&<form className="portal-global-search" onSubmit={globalSearch}><span>⌕</span><input aria-label="Search applications" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search applications…"/></form>}
+        {hasPermission(actor,"applications:view")&&<form className="portal-global-search" onSubmit={globalSearch}><span><PortalIcon name="search"/></span><input aria-label="Search applications" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search applications…"/></form>}
         <details className="portal-account-menu"><summary aria-label={`Account menu for ${actor.name}`}><span className="portal-account-avatar">{initials}</span><span className="portal-account-menu-heading"><strong>{actor.name}</strong><small>{roles.length===1?roles[0]:`${roles.length} assigned roles`}</small></span><span aria-hidden="true">⌄</span></summary><div className="portal-account-menu-panel"><strong>{actor.name}</strong><span>Assigned roles</span><ul>{roles.map(role=><li key={role}>{role}</li>)}</ul><Link href="/portal/security">My account</Link><button type="button" onClick={signOut}>Log out</button></div></details>
       </header>
       <main className="portal-main" id="portal-main">{children}</main>

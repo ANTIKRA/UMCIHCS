@@ -1,10 +1,37 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { authClient } from "@/modules/identity/infrastructure/auth-client";
 
+/** The admin domain must proxy /api/portal/* to the NestJS backend. */
 export function PortalLoginForm() {
-  const router=useRouter();const[needsEmail,setNeedsEmail]=useState(false);const[needsCode,setNeedsCode]=useState(false);const[busy,setBusy]=useState(false);const[error,setError]=useState("");
-  async function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();setBusy(true);setError("");const data=new FormData(event.currentTarget);const result=await authClient.signIn.email({email:String(data.get("email")),password:String(data.get("password")),rememberMe:Boolean(data.get("remember")),code:String(data.get("code")??""),emailCode:String(data.get("emailCode")??"")});if(result.error){setError(result.error.message);setBusy(false);return;}if(result.data?.emailOtpRequired){setNeedsEmail(true);setNeedsCode(Boolean(result.data.mfaRequired));setBusy(false);return;}router.replace("/portal/dashboard");router.refresh();}
-  return <form onSubmit={submit} className="portal-login-form"><label>Email address<input name="email" type="email" autoComplete="email" required placeholder="name@umcihcs.org"/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label>{needsEmail&&<label>Email verification code<input name="emailCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required/><small>Check your registered email. Code expires in 5 minutes.</small></label>}{needsCode&&<label>Authenticator or recovery code<input name="code" type="text" autoComplete="one-time-code" required autoFocus/></label>}{needsEmail&&<button type="button" onClick={()=>window.location.reload()}>Restart sign-in / request another code</button>}{error&&<p className="portal-form-error" role="alert">{error}</p>}<button type="submit" disabled={busy}>{busy?"Signing in…":"Sign in"}</button></form>;
+  const router=useRouter();
+  const [needsEmail,setNeedsEmail]=useState(false);
+  const [needsCode,setNeedsCode]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+  const [emailCode,setEmailCode]=useState("");
+  const [code,setCode]=useState("");
+  const [rememberMe,setRememberMe]=useState(false);
+  async function authenticate(resend=false){
+    setBusy(true);setError("");setNotice("");
+    try{
+      const response=await fetch("/api/portal/session",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,rememberMe,code:resend?"":code,emailCode:resend?"":emailCode})});
+      const data=await response.json();
+      if(!response.ok){throw new Error(data.error??"Unable to sign in.");}
+      if(data.emailOtpRequired){setNeedsEmail(true);setNeedsCode(Boolean(data.mfaRequired));if(resend)setEmailCode("");setNotice("Check your registered email for a six-digit verification code. A new code can be requested after 60 seconds.");return;}
+      if(!data.actor)throw new Error("The authentication server returned an unexpected response.");
+      setPassword("");router.replace("/portal/dashboard");router.refresh();
+    }catch(e){setError(e instanceof Error?e.message:"Unable to sign in.");}finally{setBusy(false);}
+  }
+  function submit(event:FormEvent<HTMLFormElement>){event.preventDefault();void authenticate();}
+  function restart(){setNeedsEmail(false);setNeedsCode(false);setEmailCode("");setCode("");setPassword("");setNotice("");setError("");}
+  return <form onSubmit={submit} className="portal-login-form">
+    {!needsEmail?<><label>Email address<input name="email" type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Enter your registered email"/></label><label>Password<input name="password" type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></label><label><span><input name="remember" type="checkbox" checked={rememberMe} onChange={e=>setRememberMe(e.target.checked)}/> Remember me on this device</span></label></>:<><p>Verification for <strong>{email}</strong></p><label>Email verification code<input name="emailCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} autoComplete="one-time-code" required autoFocus value={emailCode} onChange={e=>setEmailCode(e.target.value.replace(/\D/g,""))}/><small>Code expires after five minutes.</small></label>{needsCode&&<label>Authenticator or recovery code<input name="code" type="text" autoComplete="off" required value={code} onChange={e=>setCode(e.target.value)}/></label>}</>}
+    {notice&&<p role="status">{notice}</p>}{error&&<p className="portal-form-error" role="alert">{error}</p>}
+    <button type="submit" disabled={busy}>{busy?"Verifying…":needsEmail?"Verify and sign in":"Sign in"}</button>
+    {needsEmail&&<><button type="button" disabled={busy} onClick={()=>void authenticate(true)}>Resend verification code</button><button type="button" disabled={busy} onClick={restart}>Use another account</button></>}
+  </form>;
 }
