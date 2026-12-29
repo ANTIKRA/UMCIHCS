@@ -1,0 +1,4 @@
+"use client";
+import {useState} from "react";
+import {apiOrigin} from "@/config/backend";
+export default function Page(){const [message,setMessage]=useState("");async function confirm(){const params=new URLSearchParams(window.location.search),unsub=params.has("unsubscribe"),token=params.get(unsub?"unsubscribe":"token");const r=await fetch(`${apiOrigin}/api/public/newsletter/${unsub?"unsubscribe":"confirm"}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token})});setMessage(r.ok?(unsub?"You have unsubscribed.":"Your subscription is confirmed."):"This confirmation link is invalid or expired.")}return <main className="container section"><h1>Newsletter preferences</h1><p>Confirm your newsletter request below.</p><button onClick={confirm}>Confirm request</button><p role="status">{message}</p></main>}

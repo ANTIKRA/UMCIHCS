@@ -35,6 +35,8 @@ export function configureSecurity(app:INestApplication,origin:string,additionalO
  app.use('/api/public/application-update',rateLimit({windowMs:15*60*1000,limit:20,store:new DatabaseRateStore(db,'application-update'),standardHeaders:'draft-7',legacyHeaders:false}));
  app.use('/api/public/bank-confirmation',(req:Request,res:Response,next:NextFunction)=>{res.setHeader('Cache-Control','no-store');next();});
  app.use('/api/public/bank-confirmation',rateLimit({windowMs:15*60*1000,limit:20,store:new DatabaseRateStore(db,'bank-confirmation'),standardHeaders:'draft-7',legacyHeaders:false}));
+ app.use('/api/public/engagement',rateLimit({windowMs:15*60*1000,limit:40,store:new DatabaseRateStore(db,'engagement'),standardHeaders:'draft-7',legacyHeaders:false}));
+ app.use('/api/public/newsletter',rateLimit({windowMs:60*60*1000,limit:10,store:new DatabaseRateStore(db,'newsletter'),standardHeaders:'draft-7',legacyHeaders:false}));
  app.use('/api/public/enquiries',rateLimit({windowMs:15*60*1000,limit:20,store:new DatabaseRateStore(db,'enquiries'),standardHeaders:'draft-7',legacyHeaders:false}));
  app.use('/api/public/admin-password',rateLimit({windowMs:60*60*1000,limit:10,store:new DatabaseRateStore(db,'admin-password'),standardHeaders:'draft-7',legacyHeaders:false}));
  app.use('/api/public/member-verification',rateLimit({windowMs:15*60*1000,limit:100,store:new DatabaseRateStore(db,'member-verification'),standardHeaders:'draft-7',legacyHeaders:false}));

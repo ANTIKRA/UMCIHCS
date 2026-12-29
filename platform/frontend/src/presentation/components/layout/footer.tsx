@@ -21,6 +21,6 @@ export function Footer() {
       <div><h2>Get involved</h2><Link href="/membership">Membership</Link><Link href="/membership">Apply to join</Link><Link href="/resources">Resources &amp; insights</Link><Link href="/contact">Partnership enquiries</Link></div>
       <div className="footer-contact"><h2>Let’s connect</h2><a href={`mailto:${site.email}`}>{site.email}<Arrow diagonal /></a><div className="footer-socials" aria-label="Social media">{socialIcons.filter(item => site.social[item.key]).map(item => <a key={item.key} href={site.social[item.key]} target="_blank" rel="noopener noreferrer" aria-label={`UMCIHCS on ${item.label}`} title={item.label}><svg viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={item.path}/></svg></a>)}</div><p>Plot 19B, Nyonyi Gardens Road, Kololo</p><Link className="footer-contact-link" href="/contact">Contact the cooperative <Arrow /></Link></div>
     </div>
-    <div className="footer-bottom"><span>© {new Date().getFullYear()} UMCIHCS</span><span>Research. Innovation. Advocacy. Member empowerment.</span><Link href="/privacy">Privacy notice</Link></div>
+    <div className="footer-bottom"><span>© {new Date().getFullYear()} UMCIHCS</span><span>Research. Innovation. Advocacy. Member empowerment.</span><Link href="/privacy">Privacy notice</Link><Link href="/terms-and-conditions">Terms and Conditions</Link></div>
   </div></footer>;
 }
