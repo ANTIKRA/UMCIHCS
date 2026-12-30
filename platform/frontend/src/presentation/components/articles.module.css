@@ -5,3 +5,9 @@
 .share{border-bottom:1px solid #e3eae2;padding-bottom:16px;margin-bottom:18px}.share div{display:flex;gap:8px;flex-wrap:wrap}.share a{color:#075526;text-decoration:none;border:1px solid #dce7db;border-radius:18px;padding:6px 9px;font-size:12px}.share a:hover{text-decoration:underline}
 
 .tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:24px 0;color:#17452b}.tags span{background:#e7f3e4;color:#165529;padding:4px 10px;border-radius:16px;font-size:12px}
+
+.body img,.body iframe{max-width:100%;height:auto}.body iframe{width:100%;aspect-ratio:16/9}.body table{width:100%;border-collapse:collapse}.body th,.body td{border:1px solid #c4d5c5;padding:8px}.body blockquote{border-left:4px solid #719b77;margin:1em 0;padding-left:1em}.body pre{overflow:auto;background:#f1f5f0;padding:12px}
+
+.body video{max-width:100%;height:auto}
+
+.body span{font-size:inherit;color:inherit}
