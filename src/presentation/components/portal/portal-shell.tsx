@@ -40,7 +40,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   function globalSearch(event:FormEvent){event.preventDefault();const value=search.trim();router.push(`/portal/membership/applications${value?`?q=${encodeURIComponent(value)}`:""}`);}
   return <div className="portal-root">
     <aside className={open ? "portal-sidebar is-open" : "portal-sidebar"}>
-      <div className="portal-brand"><Image src="/images/umcihcs-badge.jpg" alt="UMCIHCS" width={76} height={76}/><span><strong>UMCIHCS</strong><small>Uganda Medical Cannabis<br/>and Industrial Hemp<br/>Cooperative Society</small></span></div>
+      <div className="portal-brand"><Image src="/images/umcihcs-logo-final.png" alt="UMCIHCS" width={76} height={76}/><span><strong>UMCIHCS</strong><small>Uganda Medical Cannabis<br/>and Industrial Hemp<br/>Cooperative Society</small></span></div>
       <nav aria-label="Portal navigation">
         <Link href={links[0].href} onClick={()=>setOpen(false)} aria-current={path.startsWith(links[0].href)?"page":undefined}><PortalIcon name={links[0].icon}/>{links[0].label}</Link>
         {links.slice(1,3).map(link=><Link key={link.href} href={link.href} onClick={()=>setOpen(false)} aria-current={path.startsWith(link.href)?"page":undefined}><PortalIcon name={link.icon}/>{link.label}</Link>)}

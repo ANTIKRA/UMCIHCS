@@ -64,7 +64,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
   return <div className={`portal-root portal-editorial${compact ? " is-compact" : ""}`}>
     <aside className={open ? "portal-sidebar is-open" : "portal-sidebar"}>
       <div className="portal-icon-rail" aria-label="Navigation shortcuts">
-        <Link href="/portal/dashboard" className="portal-rail-brand" aria-label="Dashboard"><Image src="/images/umcihcs-badge.jpg" alt="" width={40} height={40}/></Link>
+        <Link href="/portal/dashboard" className="portal-rail-brand" aria-label="Dashboard"><Image src="/images/umcihcs-logo-final.png" alt="" width={40} height={40}/></Link>
         <div className="portal-rail-group">
           <button type="button" title="Cooperative" aria-label="Cooperative navigation" className={section==="cooperative"?"is-selected":""} onClick={()=>jumpTo("cooperative")}><PortalIcon name="grid"/></button>
           {(hasPermission(actor,"finance:manage")||hasPermission(actor,"shares:view"))&&<button type="button" title="Finance and shares" aria-label="Finance and shares navigation" className={section==="finance"?"is-selected":""} onClick={()=>jumpTo("finance")}><PortalIcon name="wallet"/></button>}
@@ -74,7 +74,7 @@ export function PortalShell({ actor, children }: { actor: PortalActor; children:
         <Link className="portal-rail-account" href="/portal/security" title="My account" aria-label="My account"><PortalIcon name="people"/></Link>
       </div>
       <div className="portal-navigation-panel">
-      <div className="portal-brand"><Image src="/images/umcihcs-badge.jpg" alt="" width={76} height={76}/><span><strong>UMCIHCS</strong><small>ADMINISTRATION</small></span></div>
+      <div className="portal-brand"><Image src="/images/umcihcs-logo-final.png" alt="" width={76} height={76}/><span><strong>UMCIHCS</strong><small>ADMINISTRATION</small></span></div>
       <nav aria-label="Portal navigation">
         <p className="portal-nav-label" id="portal-group-cooperative">Cooperative</p>
         {navLink(links[0].href,links[0].label,'grid')}

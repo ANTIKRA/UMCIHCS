@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://umcihcs.antikra.com"),
   title: { default: site.headline, template: `%s | ${site.name}` },
   description: site.description,
-  icons: { icon: "/images/umcihcs-badge.jpg" },
+  icons: { icon: "/images/umcihcs-logo-final.png" },
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en" data-scroll-behavior="smooth"><body><Header /><main id="main-content">{children}</main><Footer /></body></html>;

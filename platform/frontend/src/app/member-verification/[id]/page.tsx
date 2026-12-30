@@ -22,7 +22,7 @@ export default async function MemberVerification({ params }: { params: Promise<{
 
   return <div className={styles.page}>
     <header className={styles.header}>
-      <div className={styles.brand}><img src="/images/umcihcs-badge.jpg" width="44" height="44" alt=""/><div><strong>UMCIHCS</strong><span>Member verification</span></div></div>
+      <div className={styles.brand}><img src="/images/umcihcs-logo-final.png" width="44" height="44" alt=""/><div><strong>UMCIHCS</strong><span>Member verification</span></div></div>
       <span className={styles.registry}>Official register</span>
     </header>
     <div className={styles.main}>
