@@ -93,3 +93,6 @@ html{background:#102d23}body{min-height:100vh;min-height:100dvh;display:flex;fle
 
 /* Keep the cooperative’s full name legible beside the emblem. */
 .brand strong,.site-header .brand strong,.footer-brand .brand strong{font-family:var(--sans);font-size:15px;font-weight:650;letter-spacing:0;line-height:1.28;max-width:270px}.brand>span{min-width:0}@media(max-width:760px){.site-header .brand strong{font-size:clamp(11px,3.05vw,14px);line-height:1.25;max-width:230px}.footer-brand .brand strong{font-size:15px;line-height:1.3}}@media(min-width:1101px) and (max-width:1300px){.navigation{gap:8px;font-size:12px}.navigation .nav-join{padding-inline:10px;margin-left:0}}
+
+/* Keep the cooperative name in three clear lines beside the seal. */
+.brand strong,.site-header .brand strong,.footer-brand .brand strong{white-space:nowrap;font-size:14px;line-height:1.28;letter-spacing:0}@media(max-width:760px){.site-header .brand strong{font-size:clamp(9px,2.7vw,13px);line-height:1.25}.footer-brand .brand strong{font-size:13px}}
