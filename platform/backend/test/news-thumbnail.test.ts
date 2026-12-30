@@ -1,0 +1,6 @@
+import 'reflect-metadata';
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {ResourceController} from '../src/resources.js';
+const id='123e4567-e89b-42d3-a456-426614174000';
+test('news thumbnail requires an editor and a valid image',async()=>{const calls:{sql:string;values:any[]}[]=[];const db:any={pool:{query:async(sql:string,values:any[]=[])=>{calls.push({sql,values});return{rowCount:1,rows:[]}}}},auth:any={actor:async()=>({roles:['content_admin']})},c=new ResourceController(db,auth),req:any={cookies:{}};await assert.rejects(()=>c.uploadNewsThumbnail(req,id,{thumbnail:[{buffer:Buffer.from('fake'),size:4,mimetype:'image/png',originalname:'bad.png'}]}),(e:any)=>e.getStatus()===400);const png=Buffer.from('89504e470d0a1a0a00000000','hex');await c.uploadNewsThumbnail(req,id,{thumbnail:[{buffer:png,size:png.length,mimetype:'image/png',originalname:'cover.png'}]});assert.ok(calls.some(x=>x.sql.startsWith('UPDATE website_news_events SET thumbnail')&&x.values[1].equals(png)));const denied=new ResourceController(db,{actor:async()=>null} as any);await assert.rejects(()=>denied.uploadNewsThumbnail(req,id,{thumbnail:[{buffer:png,size:png.length,mimetype:'image/png',originalname:'cover.png'}]}),(e:any)=>e.getStatus()===401)});
