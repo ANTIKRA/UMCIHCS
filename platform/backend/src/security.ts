@@ -23,6 +23,7 @@ export function configureSecurity(app:INestApplication,origin:string,additionalO
  const loginLimiter=rateLimit({windowMs:15*60*1000,limit:15,store:new DatabaseRateStore(db,'login'),standardHeaders:'draft-7',legacyHeaders:false});
  app.use('/api/portal/session',(req:Request,res:Response,next:NextFunction)=>{if(req.method==='POST') return loginLimiter(req,res,next);next();});
  app.use('/api/portal/two-factor',rateLimit({windowMs:15*60*1000,limit:15,store:new DatabaseRateStore(db,'two-factor'),standardHeaders:'draft-7',legacyHeaders:false}));
+ app.use('/api/portal/article-link-preview',rateLimit({windowMs:60*1000,limit:30,store:new DatabaseRateStore(db,'article-link-preview'),standardHeaders:'draft-7',legacyHeaders:false}));
  app.use('/api/portal',(req:Request,res:Response,next:NextFunction)=>{res.setHeader('Cache-Control','private, no-store');next();});
  app.use('/api/public/membership-tracking',(req:Request,res:Response,next:NextFunction)=>{res.setHeader('Cache-Control','no-store');next();});
  app.use('/api/public/membership-tracking',rateLimit({windowMs:15*60*1000,limit:20,store:new DatabaseRateStore(db,'tracking'),standardHeaders:'draft-7',legacyHeaders:false}));
