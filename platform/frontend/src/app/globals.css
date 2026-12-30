@@ -90,3 +90,6 @@
 html{background:#102d23}body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}body>main{flex:1}.navigation{font-size:15px;gap:clamp(14px,1.7vw,25px)}.navigation .nav-join{font-size:14px}.brand small{font-size:10px}@media(max-width:1100px){.navigation{font-size:16px}.navigation .nav-join{font-size:15px}.brand small{font-size:9px}}
 
 @media(min-width:1101px){.navigation{gap:clamp(8px,1vw,16px);font-size:clamp(11px,1vw,14px)}}
+
+/* Keep the cooperative’s full name legible beside the emblem. */
+.brand strong,.site-header .brand strong,.footer-brand .brand strong{font-family:var(--sans);font-size:15px;font-weight:650;letter-spacing:0;line-height:1.28;max-width:270px}.brand>span{min-width:0}@media(max-width:760px){.site-header .brand strong{font-size:clamp(11px,3.05vw,14px);line-height:1.25;max-width:230px}.footer-brand .brand strong{font-size:15px;line-height:1.3}}@media(min-width:1101px) and (max-width:1300px){.navigation{gap:8px;font-size:12px}.navigation .nav-join{padding-inline:10px;margin-left:0}}
