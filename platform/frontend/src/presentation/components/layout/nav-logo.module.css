@@ -1,0 +1,11 @@
+.frame{position:relative;display:inline-grid;place-items:center;width:80px;height:80px;flex:none;border-radius:50%}
+.logo,.animation{grid-area:1/1;transition:opacity .5s ease,transform .5s ease}
+.logo{width:100%;height:100%;object-fit:contain;opacity:1}
+.animation{width:100%;height:100%;opacity:0;transform:scale(.85);border-radius:50%}
+.animation canvas{width:100%!important;height:100%!important}
+.active .logo{opacity:0;transform:scale(.85)}
+.active .animation{opacity:1;transform:scale(1)}
+.active:after{content:"";position:absolute;inset:3px;border:1px solid rgba(189,153,52,.65);border-radius:50%;box-shadow:0 0 9px rgba(208,177,75,.5);animation:nav-sparkle 2s ease-in-out infinite alternate;pointer-events:none}
+@keyframes nav-sparkle{from{opacity:.3;transform:scale(.95)}to{opacity:1;transform:scale(1.06)}}
+@media(max-width:600px){.frame{width:72px;height:72px}}
+@media(prefers-reduced-motion:reduce){.logo,.animation{transition:none}.active:after{animation:none}}

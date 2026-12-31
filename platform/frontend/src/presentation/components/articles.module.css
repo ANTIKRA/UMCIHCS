@@ -11,3 +11,6 @@
 .body video{max-width:100%;height:auto}
 
 .body span{font-size:inherit;color:inherit}
+
+.detail h1{font-size:clamp(30px,3.5vw,44px);line-height:1.12}
+@media(max-width:600px){.detail h1{font-size:clamp(27px,7vw,36px);line-height:1.12;overflow-wrap:anywhere}}

@@ -96,3 +96,7 @@ html{background:#102d23}body{min-height:100vh;min-height:100dvh;display:flex;fle
 
 /* Keep the cooperative name in three clear lines beside the seal. */
 .brand strong,.site-header .brand strong,.footer-brand .brand strong{white-space:nowrap;font-size:14px;line-height:1.28;letter-spacing:0}@media(max-width:760px){.site-header .brand strong{font-size:clamp(9px,2.7vw,13px);line-height:1.25}.footer-brand .brand strong{font-size:13px}}
+
+/* Keep editorial headings comfortable on small screens. */
+.articles-page-title{font-size:clamp(36px,4.5vw,60px);line-height:1.1}
+@media(max-width:600px){.articles-page-title{font-size:clamp(32px,8vw,42px);line-height:1.12}}
