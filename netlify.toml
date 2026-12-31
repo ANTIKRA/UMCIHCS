@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "NEXT_PUBLIC_API_ORIGIN=https://api.umcihcs.or.ug NEXT_PUBLIC_ENQUIRY_API_URL=https://api.umcihcs.or.ug/api/public/enquiries npm run build"
   publish = ".next"
 [build.environment]
   NODE_VERSION = "22"
