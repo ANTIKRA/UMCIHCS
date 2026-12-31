@@ -15,8 +15,13 @@ async function bootstrap() {
  if (apiOrigin && process.env.NODE_ENV === 'production' && !apiOrigin.startsWith('https://')) throw new Error('API_PUBLIC_ORIGIN must use HTTPS in production');
  const adminOrigin = process.env.ADMIN_ORIGIN ? new URL(process.env.ADMIN_ORIGIN).origin : undefined;
  if (adminOrigin && process.env.NODE_ENV === 'production' && !adminOrigin.startsWith('https://')) throw new Error('ADMIN_ORIGIN must use HTTPS in production');
+ const extraOrigins = (process.env.EXTRA_ALLOWED_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean).map(value => {
+  const parsed = new URL(value);
+  if ((process.env.NODE_ENV === 'production' && parsed.protocol !== 'https:') || !['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== value) throw new Error('EXTRA_ALLOWED_ORIGINS must contain valid origins' + (process.env.NODE_ENV === 'production' ? ' using HTTPS' : ''));
+  return parsed.origin;
+ });
  const app = await NestFactory.create(AppModule, { bodyParser:true, rawBody:true });
- configureSecurity(app,origin,adminOrigin ? [adminOrigin] : []);
+ configureSecurity(app,origin,[...(adminOrigin ? [adminOrigin] : []), ...extraOrigins]);
  if(!process.env.ADMIN_EMAIL_OTP_SECRET || process.env.ADMIN_EMAIL_OTP_SECRET.length<32)throw new Error('ADMIN_EMAIL_OTP_SECRET must contain at least 32 characters');
  await app.listen(Number(process.env.PORT || 4000),process.env.BIND_ADDRESS || '127.0.0.1');
  startNotifications(app.get(Database).pool);
