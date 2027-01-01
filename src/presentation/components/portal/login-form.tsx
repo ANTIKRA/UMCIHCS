@@ -21,7 +21,7 @@ export function PortalLoginForm() {
       const response=await fetch("/api/portal/session",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password,rememberMe,code:resend?"":code,emailCode:resend?"":emailCode})});
       const data=await response.json();
       if(!response.ok){throw new Error(data.error??"Unable to sign in.");}
-      if(data.emailOtpRequired){setNeedsEmail(true);setNeedsCode(Boolean(data.mfaRequired));if(resend)setEmailCode("");setNotice("Check your registered email for a six-digit verification code. A new code can be requested after 60 seconds.");return;}
+      if(data.emailOtpRequired){setNeedsEmail(true);setNeedsCode(Boolean(data.mfaRequired));if(resend)setEmailCode("");setNotice("Check your registered email for a six-digit verification code. If it does not arrive, check your spam or junk folder. A new code can be requested after 60 seconds.");return;}
       if(!data.actor)throw new Error("The authentication server returned an unexpected response.");
       setPassword("");router.replace("/portal/dashboard");router.refresh();
     }catch(e){setError(e instanceof Error?e.message:"Unable to sign in.");}finally{setBusy(false);}
