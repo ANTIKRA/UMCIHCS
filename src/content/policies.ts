@@ -386,7 +386,7 @@ export const paymentTerms: PolicyBlock[] = [
   },
   {
     "kind": "paragraph",
-    "text": "Contact info@umcihcs.com or +256 784 047 892 for payment and refund enquiries. See our Privacy Policy for how we handle payment records."
+    "text": "Contact info@umcihcs.or.ug or +256 775 616709 or +256 752 039673 for payment and refund enquiries. See our Privacy Policy for how we handle payment records."
   },
   {
     "kind": "heading",

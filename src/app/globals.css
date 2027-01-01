@@ -100,3 +100,5 @@ html{background:#102d23}body{min-height:100vh;min-height:100dvh;display:flex;fle
 /* Keep editorial headings comfortable on small screens. */
 .articles-page-title{font-size:clamp(36px,4.5vw,60px);line-height:1.1}
 @media(max-width:600px){.articles-page-title{font-size:clamp(32px,8vw,42px);line-height:1.12}}
+
+.utility-phones{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.utility-phones a{display:inline-flex;align-items:center;gap:7px;color:#fff}.utility-phones a:hover{text-decoration:underline}
